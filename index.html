@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="build" content="7a695dc5"><title>职业天赋罗盘 · 找到你被低估的那条路</title>
+<meta name="description" content="62题·15-20分钟，基于霍兰德RIASEC职业兴趣模型+大五人格+职业价值观，从88个真实职业中定位你的天赋方向。">
+<style>
+:root{
+  /* 莫兰迪冷调：雾蓝 / 灰绿 / 燕麦 / 藕粉，低饱和、专业但不冷硬 */
+  --bg:#E5E1EC; --card:#F0EDF6; --line:rgba(56,51,68,.10);
+  --txt:#383344; --sub:#6E6580; --dim:#9C92AE;
+  --acc:#8B7BA8; --acc2:#A698B8; --gold:#B89968; --ok:#7E9B7E; --warn:#B58579;
+  --grad:linear-gradient(135deg,#8B7BA8 0%,#A698B8 55%,#B89968 130%);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.65; overflow-x:hidden; min-height:100vh;
+  background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(139,123,168,.18),transparent),
+                   radial-gradient(ellipse 60% 40% at 90% 110%,rgba(184,153,104,.12),transparent);
+  background-attachment:fixed;
+}
+.wrap{max-width:520px;margin:0 auto;padding:0 20px}
+.screen{display:none;animation:fade .4s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- 封面 ---------- */
+#cover{padding:56px 0 40px;text-align:center}
+.badge{display:inline-block;font-size:11px;letter-spacing:.18em;color:var(--acc);
+  border:1px solid rgba(139,123,168,.4);border-radius:99px;padding:5px 14px;margin-bottom:26px;
+  background:rgba(139,123,168,.08)}
+h1{font-size:34px;line-height:1.25;margin:0 0 14px;font-weight:800;letter-spacing:-.5px}
+h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--sub);font-size:15px;margin:0 auto 34px;max-width:340px}
+.meta{display:flex;gap:10px;justify-content:center;margin-bottom:34px;flex-wrap:wrap}
+.meta span{font-size:12px;color:var(--dim);background:var(--card);border:1px solid var(--line);
+  border-radius:8px;padding:6px 11px}
+.btn{display:block;width:100%;border:0;border-radius:15px;padding:17px;font-size:16px;font-weight:700;
+  color:#2A2435;background:var(--grad);cursor:pointer;letter-spacing:.5px;
+  box-shadow:0 10px 34px -10px rgba(139,123,168,.75);transition:transform .15s}
+.btn:active{transform:scale(.975)}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid rgba(139,123,168,.4);box-shadow:none;font-weight:600}
+.trust{margin-top:26px;font-size:12px;color:var(--dim);line-height:1.9}
+.trust b{color:var(--sub);font-weight:600}
+.creds{margin-top:30px;padding:16px;border:1px solid var(--line);border-radius:14px;
+  background:var(--card);text-align:left;font-size:11.5px;color:var(--dim);line-height:1.85}
+.creds b{color:var(--sub)}
+
+/* ---------- 答题 ---------- */
+#quiz{padding:18px 0 40px}
+.bar{height:7px;background:rgba(56,51,68,.10);border-radius:99px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .32s cubic-bezier(.4,0,.2,1)}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dim);margin-bottom:30px}
+.sec{color:var(--acc);font-weight:600}
+.qnum{font-size:12px;color:var(--dim);margin-bottom:12px;font-variant-numeric:tabular-nums}
+.qtext{font-size:21px;font-weight:650;line-height:1.55;margin-bottom:32px;letter-spacing:-.2px}
+.opts{display:flex;flex-direction:column;gap:11px}
+.opt{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px 18px;
+  cursor:pointer;font-size:15.5px;line-height:1.55;transition:all .18s;display:flex;gap:13px;align-items:flex-start}
+.opt:active{transform:scale(.985)}
+.opt .dot{flex:0 0 19px;height:19px;border-radius:50%;border:1.6px solid rgba(255,255,255,.28);margin-top:2px;transition:.18s}
+.opt.sel{border-color:var(--acc);background:rgba(139,123,168,.14)}
+.opt.sel .dot{border-color:var(--acc);background:var(--acc);box-shadow:inset 0 0 0 3.5px #2A2435}
+.opts5{gap:9px}
+.opts5 .opt{padding:13px 16px;font-size:15px;justify-content:space-between;align-items:center}
+.opts5 .opt .lb{flex:1}
+.hint{margin-top:22px;font-size:12px;color:var(--dim);text-align:center;line-height:1.7}
+.nav{display:flex;gap:10px;margin-top:26px}
+.nav .btn{padding:14px;font-size:15px}
+.nav .btn.sm{flex:0 0 84px;background:transparent;color:var(--sub);border:1px solid var(--line);box-shadow:none;font-weight:600}
+.nav .btn[disabled]{opacity:.32;pointer-events:none}
+
+/* ---------- 结果 ---------- */
+#result{padding:0 0 50px}
+.rhead{padding:44px 0 30px;text-align:center;position:relative}
+.rcode{display:inline-flex;gap:5px;margin-bottom:18px}
+.rcode b{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:800;background:var(--grad);color:#2A2435}
+.rlabel{font-size:31px;font-weight:800;letter-spacing:-.5px;margin:0 0 5px}
+.ren{font-size:12px;letter-spacing:.22em;color:var(--acc);text-transform:uppercase;margin-bottom:16px}
+.rline{font-size:15px;color:var(--sub);max-width:330px;margin:0 auto}
+.rtags{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.rtags i{font-style:normal;font-size:11px;color:var(--dim);border:1px solid var(--line);
+  border-radius:99px;padding:4px 11px;background:var(--card)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px;margin-top:16px}
+.card h3{margin:0 0 4px;font-size:17px;font-weight:750;display:flex;align-items:center;gap:8px}
+.card h3 .n{font-size:10px;color:var(--acc);border:1px solid rgba(139,123,168,.35);border-radius:5px;
+  padding:1px 6px;font-weight:700;letter-spacing:.06em}
+.card .cap{font-size:12px;color:var(--dim);margin:0 0 18px}
+/* 雷达图 */
+.radar{display:flex;justify-content:center;margin:6px 0 4px}
+.radar svg{width:100%;max-width:300px;height:auto;overflow:visible}
+.rlegend{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin-top:14px}
+.rlegend div{font-size:11.5px;color:var(--sub);display:flex;justify-content:space-between;gap:6px}
+.rlegend b{color:var(--txt);font-variant-numeric:tabular-nums;font-weight:700}
+/* 条形 */
+.bars{display:flex;flex-direction:column;gap:13px}
+.brow .bt{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
+.brow .bt span{color:var(--sub)} .brow .bt b{color:var(--txt);font-variant-numeric:tabular-nums}
+.btr{height:6px;border-radius:99px;background:rgba(56,51,68,.10);overflow:hidden}
+.btr i{display:block;height:100%;border-radius:99px;background:var(--grad);width:0;transition:width .9s cubic-bezier(.3,0,.2,1)}
+.btr.lo i{background:linear-gradient(90deg,#9CA399,#B8BEB0)}
+/* 天赋 */
+.tal{display:flex;gap:13px;padding:14px 0;border-bottom:1px solid rgba(56,51,68,.08)}
+.tal:last-child{border:0;padding-bottom:0}
+.tal .rk{flex:0 0 26px;height:26px;border-radius:8px;background:rgba(139,123,168,.16);
+  border:1px solid rgba(139,123,168,.3);color:var(--acc);font-size:12px;font-weight:800;
+  display:flex;align-items:center;justify-content:center}
+.tal .bd b{display:block;font-size:14.5px;margin-bottom:3px}
+.tal .bd p{margin:0;font-size:13px;color:var(--sub);line-height:1.65}
+.tal .bd .sc{font-size:11px;color:var(--dim);margin-left:7px;font-weight:400}
+/* 隐藏优势 */
+.hid{padding:14px 15px;border-radius:13px;background:linear-gradient(135deg,rgba(184,153,104,.11),rgba(166,152,184,.07));
+  border:1px solid rgba(184,153,104,.24);margin-bottom:10px}
+.hid:last-child{margin:0}
+.hid b{font-size:14.5px;color:var(--gold);display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.hid p{margin:0;font-size:13px;color:var(--sub);line-height:1.68}
+/* 职业卡 */
+.job{border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:11px;background:rgba(255,255,255,.03)}
+.job:last-child{margin-bottom:0}
+.jtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:9px}
+.jtop h4{margin:0;font-size:15.5px;font-weight:700;line-height:1.4}
+.jtop .g{font-size:11px;color:var(--dim);font-weight:400;display:block;margin-top:2px}
+.fitv{flex:0 0 auto;text-align:center}
+.fitv b{font-size:21px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.fitv span{display:block;font-size:9px;color:var(--dim);letter-spacing:.08em;margin-top:2px}
+.jwhy{font-size:12.5px;color:var(--sub);line-height:1.7;margin:0 0 11px;padding-left:10px;border-left:2px solid rgba(139,123,168,.4)}
+.jmeta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+.jmeta i{font-style:normal;font-size:10.5px;padding:3px 8px;border-radius:6px;background:rgba(56,51,68,.07);color:var(--sub)}
+.jmeta i.up{color:var(--ok);background:rgba(126,155,126,.12)}
+.jmeta i.dn{color:var(--warn);background:rgba(181,133,121,.12)}
+.jmeta i.ai{color:var(--gold);background:rgba(184,153,104,.1)}
+.jpath{font-size:12px;color:var(--dim);line-height:1.7;border-top:1px dashed rgba(255,255,255,.1);padding-top:10px}
+.jpath b{color:var(--sub);font-weight:600}
+/* 避坑 */
+.avoid{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid rgba(56,51,68,.08);font-size:13px}
+.avoid:last-child{border:0}
+.avoid .x{color:var(--warn);flex:0 0 auto;font-weight:800}
+.avoid b{color:var(--txt);display:block;font-size:13.5px;margin-bottom:2px}
+.avoid p{margin:0;color:var(--dim);font-size:12px;line-height:1.6}
+/* 行动 */
+.step{display:flex;gap:13px;padding:11px 0;font-size:13.5px}
+.step .d{flex:0 0 auto;width:52px;font-size:11px;color:var(--acc);font-weight:700;padding-top:2px}
+.step p{margin:0;color:var(--sub);line-height:1.65}
+/* 邮箱 / CTA */
+.mailrow{display:flex;gap:9px;margin-top:14px}
+.mailrow input{flex:1;min-width:0;background:rgba(56,51,68,.06);border:1px solid var(--line);border-radius:12px;
+  padding:14px 15px;color:var(--txt);font-size:14px;font-family:inherit;outline:none}
+.mailrow input:focus{border-color:var(--acc)}
+.mailrow .btn{width:auto;flex:0 0 auto;padding:14px 20px;font-size:14px}
+.msg{font-size:12.5px;margin-top:11px;min-height:18px}
+.msg.ok{color:var(--ok)} .msg.err{color:var(--warn)}
+.note{font-size:11px;color:var(--dim);line-height:1.75;margin-top:12px}
+.foot{text-align:center;margin-top:30px;padding-top:24px;border-top:1px solid var(--line);
+  font-size:11px;color:var(--dim);line-height:1.9}
+.actions{display:flex;gap:10px;margin-top:24px}
+.sshot{margin-top:20px;padding:14px;border:1px dashed rgba(139,123,168,.35);border-radius:14px;
+  background:rgba(139,123,168,.05);font-size:12px;color:var(--sub);text-align:center;line-height:1.75}
+@media print{
+  body{background:#fff;color:#000}
+  .noprint{display:none!important}
+  .card,.job,.hid{break-inside:avoid;border-color:#ddd;background:#fff}
+  .rlabel,.jtop h4,.tal .bd b{color:#000}
+  .rline,.card .cap,.tal .bd p,.hid p,.jwhy,.avoid p,.step p{color:#333}
+}
+
+/* 计时器 */
+.timer{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+/* 分段过渡遮罩 */
+.secov{position:fixed;inset:0;z-index:50;background:rgba(231,226,217,.96);
+  backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;
+  padding:0 30px;text-align:center;animation:fade .35s ease}
+.secov .ok{font-size:13px;letter-spacing:.16em;color:var(--acc);margin-bottom:14px}
+.secov h2{font-size:24px;font-weight:800;margin:0 0 10px;color:var(--txt)}
+.secov p{font-size:14px;color:var(--sub);margin:0 auto 26px;max-width:300px;line-height:1.7}
+.secov .nb{display:inline-block;padding:12px 26px;border-radius:13px;background:var(--grad);
+  color:#2A2435;font-size:14px;font-weight:700;box-shadow:0 8px 28px -8px rgba(139,123,168,.5)}
+.secov .dots{display:flex;gap:6px;justify-content:center;margin-bottom:22px}
+.secov .dots i{width:8px;height:8px;border-radius:50%;background:rgba(56,51,68,.18)}
+.secov .dots i.on{background:var(--acc);width:22px;border-radius:99px}
+/* 雷达图例：字母徽标 + 中文名 + 进度条 */
+.rlegend{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.rrow{display:flex;align-items:center;gap:11px}
+.rlet{flex:0 0 26px;height:26px;border-radius:8px;background:rgba(139,123,168,.16);
+  border:1px solid rgba(139,123,168,.3);color:var(--acc);font-size:13px;font-weight:800;
+  display:flex;align-items:center;justify-content:center}
+.rrow.top1 .rlet{background:var(--grad);color:#2A2435;border-color:transparent}
+.rname{flex:0 0 64px;font-size:12.5px;color:var(--sub)}
+.rbar{flex:1;height:7px;border-radius:99px;background:rgba(56,51,68,.10);overflow:hidden}
+.rbar i{display:block;height:100%;border-radius:99px;background:var(--grad);width:0;transition:width .9s cubic-bezier(.3,0,.2,1)}
+.rrow b{flex:0 0 34px;text-align:right;font-size:13px;color:var(--txt);font-variant-numeric:tabular-nums;font-weight:700}
+
+</style>
+</head>
+<body>
+
+<!-- ============ 封面 ============ -->
+<div class="wrap"><div class="screen on" id="cover">
+  <div class="badge">PROFESSIONAL APTITUDE COMPASS</div>
+  <h1>找到你<span class="g">被低估</span><br>的那条路</h1>
+  <p class="lead">不是告诉你"你适合什么"，而是告诉你"你已经擅长什么，只是还没用在对的地方"。</p>
+  <div class="meta"><span>62 题</span><span>15–20 分钟</span><span>88 个真实职业库</span><span>即时出结果</span></div>
+  <button class="btn" onclick="App.start()">开始测试</button>
+  <div class="trust">
+    结果包含 <b>天赋三角 · 隐藏优势 · 能量黑洞 · 职业匹配榜 · 入行路径 · 30天行动清单</b><br>
+    可截图保存，也可填邮箱获取完整版 PDF
+  </div>
+  <div class="creds">
+    <b>理论与数据依据</b><br>
+    · 霍兰德 RIASEC 职业兴趣模型（六边形环形结构）<br>
+    · 职业兴趣编码参照 O*NET® 数据库：U.S. Department of Labor, Employment and Training
+      Administration (USDOL/ETA). Used under the
+      <a href="https://creativecommons.org/licenses/by/4.0/" style="color:var(--acc)">CC BY 4.0</a> license.
+      O*NET® 是 USDOL/ETA 的商标；本项目仅引用其编码体系并已做本土化改编，与 USDOL/ETA 无关。<br>
+    · 大五人格题项参照 <a href="https://ipip.ori.org/" style="color:var(--acc)">IPIP</a>（公有领域）之构念结构，
+      全部 62 题为原创中文表述，未复制任何受版权保护之原文题项<br>
+    · 未使用 MBTI® / Myers-Briggs® / 16Personalities 之题项、类型名称或商标<br>
+    <span style="opacity:.7">本测试为职业探索工具，不构成心理诊断或医疗建议。薪资与趋势为估算区间，仅供方向参考。</span>
+  </div>
+</div>
+</div></div>
+
+<!-- ============ 答题 ============ -->
+<div class="wrap"><div class="screen" id="quiz">
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="top"><span class="sec" id="secname"></span><span class="timer" id="timer">⏱ 00:00</span><span id="prog"></span></div>
+  <div class="qnum" id="qnum"></div>
+  <div class="qtext" id="qtext"></div>
+  <div class="opts" id="opts"></div>
+<div class="secov" id="secov" style="display:none"></div>
+  <div class="hint" id="hint"></div>
+  <div class="nav">
+    <button class="btn sm" id="prev" onclick="App.prev()">上一题</button>
+    <button class="btn" id="next" onclick="App.next()" disabled>下一题</button>
+  </div>
+</div></div>
+
+<!-- ============ 结果 ============ -->
+<div class="wrap"><div class="screen" id="result"></div></div>
+
+<script>
+/**
+ * 题库 v1.0
+ * ------------------------------------------------------------------
+ * 框架：霍兰德 RIASEC 职业兴趣（6型） × 大五人格工作风格（5维） × 职业价值观（6锚）
+ * 版权：全部题项为原创中文表述，参考公有领域量表结构
+ *   - IPIP (International Personality Item Pool) —— public domain，可自由商用/翻译/改编
+ *   - O*NET Interest Profiler / RIASEC —— CC BY 4.0，美国劳工部
+ *   注意：不使用 MBTI® / Myers-Briggs® 题项与商标（The Myers-Briggs Company 注册商标，商用有法律风险）
+ * ------------------------------------------------------------------
+ * 计分标记：
+ *   k  = 计分维度 key
+ *   r  = true 表示反向计分（raw -> 6 - raw）
+ *   Likert: 1=非常不像我 ... 5=非常像我
+ * ------------------------------------------------------------------
+ */
+
+window.QUIZ_META = {
+  version: "1.0",
+  title: "职业天赋罗盘",
+  subtitle: "找到你被低估的那条路",
+  estMinutes: 18,
+  scale: [
+    { v: 1, label: "非常不像我" },
+    { v: 2, label: "不太像我" },
+    { v: 3, label: "一般" },
+    { v: 4, label: "比较像我" },
+    { v: 5, label: "非常像我" }
+  ]
+};
+
+/* ========== PART 1 · 兴趣雷达（RIASEC，24题） ========== */
+window.PART1 = [
+  // R 现实型 Realistic —— 动手 / 操作 / 现场 / 实物
+  { id: "r1", sec: 1, k: "R", t: "我更喜欢能亲手做出实物的工作，而不是一直开会和写文档。" },
+  { id: "r2", sec: 1, k: "R", t: "修理、组装、调试东西的时候，我很容易进入心流。" },
+  { id: "r3", sec: 1, k: "R", t: "比起写字楼，我更愿意在户外、车间、现场这类地方待着。" },
+  { id: "r4", sec: 1, k: "R", t: "我对工具、设备、器材「怎么运作」有天生的好奇心。" },
+  { id: "r5", sec: 1, k: "R", t: "看到东西坏了或不好用，我会忍不住想动手修好或改好它。" },
+
+  // I 研究型 Investigative —— 分析 / 原理 / 逻辑 / 数据
+  { id: "i1", sec: 1, k: "I", t: "遇到问题时，我会忍不住想搞清背后的原理，而不只满足于知道答案。" },
+  { id: "i2", sec: 1, k: "I", t: "我习惯用数据和证据支撑判断，很受不了「我觉得」式的讨论。" },
+  { id: "i3", sec: 1, k: "I", t: "把一个复杂问题拆成清晰的逻辑链条，会让我很有成就感。" },
+  { id: "i4", sec: 1, k: "I", t: "我愿意为一个小众但有意思的问题，花掉很多不赚钱的时间。" },
+  { id: "i5", sec: 1, k: "I", t: "比起记住结论，我更在意这个结论到底是怎么被推导出来的。" },
+
+  // A 艺术型 Artistic —— 创造 / 审美 / 表达 / 原创
+  { id: "a1", sec: 1, k: "A", t: "我会主动去做一些「没人要求我做」的东西：文字、设计、音乐、方案。" },
+  { id: "a2", sec: 1, k: "A", t: "我对配色、排版、措辞这类审美细节格外敏感。" },
+  { id: "a3", sec: 1, k: "A", t: "我更喜欢自己找表达方式，而不是照着范例临摹。" },
+  { id: "a4", sec: 1, k: "A", t: "我脑子里经常冒出一些奇怪的、不太常规的点子。" },
+  { id: "a5", sec: 1, k: "A", t: "即便没人要求，我也会因为想把东西做得更好看一点而多花时间。" },
+
+  // S 社会型 Social —— 助人 / 教导 / 共情 / 关系
+  { id: "s1", sec: 1, k: "S", t: "朋友出事的时候，我通常是第一个被找来倾诉的人。" },
+  { id: "s2", sec: 1, k: "S", t: "看到别人因为我而变好一点点，我会觉得这件事真的有意义。" },
+  { id: "s3", sec: 1, k: "S", t: "我很容易察觉到别人没说出口的情绪。" },
+  { id: "s4", sec: 1, k: "S", t: "教会一个人弄懂某件事，我自己会获得很强的满足感。" },
+  { id: "s5", sec: 1, k: "S", t: "在人群里，我能比较快地判断谁现在需要被关注、谁需要被搭话。" },
+
+  // E 企业型 Enterprising —— 说服 / 目标 / 领导 / 商业
+  { id: "e1", sec: 1, k: "E", t: "我很容易开口去说服别人接受我的想法。" },
+  { id: "e2", sec: 1, k: "E", t: "有竞争、有目标、有排名的环境，反而会让我更兴奋。" },
+  { id: "e3", sec: 1, k: "E", t: "我愿意为一件事承担风险，赌它会有大回报。" },
+  { id: "e4", sec: 1, k: "E", t: "在一群人里，我通常会自然地开始组织大家做点什么。" },
+  { id: "e5", sec: 1, k: "E", t: "一旦认定一件事值得做，我会很难按捺住，总想推动它发生。" },
+
+  // C 常规型 Conventional —— 秩序 / 细节 / 流程 / 结构化
+  { id: "c1", sec: 1, k: "C", t: "我会主动整理文件、清单和表格，让一切井井有条。" },
+  { id: "c2", sec: 1, k: "C", t: "细节出错让我很不舒服，我倾向于反复核对。" },
+  { id: "c3", sec: 1, k: "C", t: "清晰的规则和流程让我安心，而不是觉得被束缚。" },
+  { id: "c4", sec: 1, k: "C", t: "我擅长把一堆混乱的信息整理成结构化的东西。" },
+  { id: "c5", sec: 1, k: "C", t: "把一堆乱七八糟的事理成清晰的清单和优先级，会让我有种爽感。" },
+];
+
+/* ========== PART 2 · 工作风格（大五，16题，含反向） ========== */
+window.PART2 = [
+  // O 开放性 Openness
+  { id: "bO1", sec: 2, k: "O", t: "我喜欢接触完全陌生的领域和观点，哪怕它颠覆我原来的想法。" },
+  { id: "bO2", sec: 2, k: "O", t: "抽象的、假设性的讨论（「如果……会怎样」）让我很享受。" },
+  { id: "bO3", sec: 2, k: "O", r: true, t: "我更喜欢用已经被验证过的老办法，不太想折腾新花样。" },
+  { id: "bO4", sec: 2, k: "O", r: true, t: "我对抽象的、纯理论性的讨论没什么兴趣，更想直接知道怎么用。" },
+
+  // C 尽责性 Conscientiousness
+  { id: "bC1", sec: 2, k: "C5", t: "答应别人的事，我几乎从不拖到最后一刻。" },
+  { id: "bC2", sec: 2, k: "C5", t: "做事之前，我会先列计划和优先级。" },
+  { id: "bC3", sec: 2, k: "C5", r: true, t: "我经常丢三落四，或者忘了自己承诺过的事。" },
+  { id: "bC4", sec: 2, k: "C5", t: "为了长期目标，我可以忍受很长一段时间枯燥的工作。" },
+
+  // E 外向性 Extraversion
+  { id: "bE1", sec: 2, k: "E5", t: "在陌生场合，我通常是先开口说话的那个人。" },
+  { id: "bE2", sec: 2, k: "E5", r: true, t: "连续几天高强度社交之后，我需要独处好几天才能缓过来。" },
+  { id: "bE3", sec: 2, k: "E5", t: "我说话的时候能量会上来，思路也越说越清楚。" },
+  { id: "bE4", sec: 2, k: "E5", r: true, t: "比起主动开口，我更习惯等别人先来找我。" },
+
+  // A 宜人性 Agreeableness
+  { id: "bA1", sec: 2, k: "A5", t: "起冲突时，我会先考虑对方的感受，而不是先争对错。" },
+  { id: "bA2", sec: 2, k: "A5", r: true, t: "如果对方不讲道理，我不会客气，会直接怼回去。" },
+  { id: "bA3", sec: 2, k: "A5", t: "我倾向于默认别人是善意的，除非有证据相反。" },
+  { id: "bA4", sec: 2, k: "A5", t: "我愿意为了维护合作关系而暂时放下自己的立场。" },
+
+  // N 情绪稳定性 Stability（正向表述，结果页更好看）
+  { id: "bN1", sec: 2, k: "N5", t: "遇到突发状况，我的第一反应是「现在该做什么」，而不是慌。" },
+  { id: "bN2", sec: 2, k: "N5", r: true, t: "我很容易因为一件小事反复想很久，甚至睡不好。" },
+  { id: "bN3", sec: 2, k: "N5", t: "被批评时，我能比较快地把情绪和事实分开。" },
+  { id: "bN4", sec: 2, k: "N5", r: true, t: "临近截止或公开场合前，我的睡眠和胃口很容易受影响。" },
+];
+
+/* ========== PART 3 · 价值取舍（强迫二选一，9题） ========== */
+/* 设计约束：Holland 六型各作为选项出现恰好 3 次；6 个价值锚各出现恰好 3 次。
+   完全配平 → 可直接用计数排序，无需可达上限校正，也不会系统性偏袒任何一型。
+   9 组配对 = 3 组相对型(R-S/I-E/A-C) + 3 组相邻型(R-I/A-S/C-E) + 3 组间隔型(R-A/I-C/S-E) */
+window.PART3 = [
+  { id: "v1", sec: 3, pair: "R-S", stem: "一个完全空白的周六下午，你更想要：",
+    a: { t: "在工作室捣鼓一个实物项目：修东西、做模型、试新配方", hit: { V: "autonomy",  RI: { R: 2 } } },
+    b: { t: "陪一个正卡在难题里的朋友，好好聊透", hit: { V: "influence", RI: { S: 2 } } } },
+
+  { id: "v2", sec: 3, pair: "I-E", stem: "团队里出现严重分歧，你更倾向于先做什么？",
+    a: { t: "把事实和逻辑理清楚，让证据自己说话", hit: { V: "mastery",     RI: { I: 2 } } },
+    b: { t: "先把人说服、把方向定下来，边做边调整", hit: { V: "achievement", RI: { E: 2 } } } },
+
+  { id: "v3", sec: 3, pair: "A-C", stem: "下面哪一种工作日常，你更无法忍受？",
+    a: { t: "一切照模板来，不允许我改变形式和表达", hit: { V: "creation", RI: { A: 2 } } },
+    b: { t: "规则随时在变，没人负责把细节对齐", hit: { V: "security", RI: { C: 2 } } } },
+
+  { id: "v4", sec: 3, pair: "R-I", stem: "学一个全新的东西时，你更喜欢哪种方式？",
+    a: { t: "直接上手试，在做的过程中把它搞明白", hit: { V: "autonomy", RI: { R: 2 } } },
+    b: { t: "先看懂原理和文档，确认逻辑通了再动手", hit: { V: "mastery", RI: { I: 2 } } } },
+
+  { id: "v5", sec: 3, pair: "A-S", stem: "你更希望自己做出来的东西是：",
+    a: { t: "有强烈的个人风格，别人一眼就认出是我做的", hit: { V: "creation",  RI: { A: 2 } } },
+    b: { t: "真的帮到了具体的人，他们因此过得更好", hit: { V: "influence", RI: { S: 2 } } } },
+
+  { id: "v6", sec: 3, pair: "C-E", stem: "如果只能保住一样，你更看重一件事的：",
+    a: { t: "流程清晰、结果可核查、不出差错", hit: { V: "security",    RI: { C: 2 } } },
+    b: { t: "目标够大、增长够快、敢下重注", hit: { V: "achievement", RI: { E: 2 } } } },
+
+  { id: "v7", sec: 3, pair: "R-A", stem: "动手做东西的时候，你更享受哪一部分？",
+    a: { t: "把它做到能用、结实、真的跑起来", hit: { V: "mastery",  RI: { R: 2 } } },
+    b: { t: "把它做到好看、有味道、跟别人不一样", hit: { V: "creation", RI: { A: 2 } } } },
+
+  { id: "v8", sec: 3, pair: "I-C", stem: "面对一堆杂乱无章的信息，你的第一冲动是：",
+    a: { t: "找出背后的规律和因果，解释清楚为什么", hit: { V: "autonomy", RI: { I: 2 } } },
+    b: { t: "把它归类整理成清晰的表格和结构", hit: { V: "security", RI: { C: 2 } } } },
+
+  { id: "v9", sec: 3, pair: "S-E", stem: "一个团队项目大获成功，你更希望自己的角色是：",
+    a: { t: "让每个人都被看见、都发挥出了自己的部分", hit: { V: "influence",   RI: { S: 2 } } },
+    b: { t: "定下方向、拿下资源、把结果争到手", hit: { V: "achievement", RI: { E: 2 } } } },
+  { id: "v10", sec: 3, pair: "R-E", stem: "你更想要哪一种成就感？",
+    a: { t: "自己亲手做出来的东西，被很多人真实地用上了", hit: { V: "creation",   RI: { R: 2 } } },
+    b: { t: "带一群人，把一个不容易的单子拿下来", hit: { V: "achievement", RI: { E: 2 } } } },
+
+  { id: "v11", sec: 3, pair: "I-A", stem: "面对一个还没人解过的难题，你更享受哪一步？",
+    a: { t: "找到它的解法和背后的原理", hit: { V: "mastery",  RI: { I: 2 } } },
+    b: { t: "用一种没人用过的方式，重新定义这个问题", hit: { V: "autonomy", RI: { A: 2 } } } },
+
+  { id: "v12", sec: 3, pair: "S-C", stem: "一个团队乱成一团，你更想先做什么？",
+    a: { t: "把每个人的情况和情绪理顺，让人愿意配合", hit: { V: "influence", RI: { S: 2 } } },
+    b: { t: "把流程、清单、责任分工定清楚，谁干什么一目了然", hit: { V: "security",  RI: { C: 2 } } } }
+];
+
+window.ALL_ITEMS = [].concat(window.PART1, window.PART2, window.PART3);
+
+</script>
+<script>
+/**
+ * 职业库 v1.0 —— 88 个中国市场职业，每个标注 Holland 三字母码
+ * ------------------------------------------------------------------
+ * 编码依据：O*NET-SOC Interest Codes (CC BY 4.0) + 本土化调整
+ * 字段说明
+ *   n 职业名  c Holland三码  g 大类  o 一句话定位
+ *   d 大五要求 [开放性O, 尽责性C, 外向性E, 宜人性A, 情绪稳定N]  0=不要求 1=有帮助 2=很关键
+ *   v 关键价值观  b 入行门槛  p 薪资区间(一线,1-5年)  t 趋势  a AI替代风险  h 入行路径
+ * ------------------------------------------------------------------
+ */
+window.OCC_RAW = [
+/* ========== R 现实型主导 ========== */
+{n:"口腔医生",c:"RSI",g:"医疗健康",o:"手艺+耐心，越老越值钱的技术型医疗岗",d:[1,2,1,2,2],v:["mastery","security"],b:"口腔医学本科5年+规培，执业医师证",p:"20–60k",t:"up",a:"low",h:"高考选口腔医学→规培→公立口腔科或连锁口腔机构，5年后可开私人诊所"},
+{n:"外科医生",c:"RIS",g:"医疗健康",o:"在高压下用双手解决确定性问题的极端岗位",d:[1,2,1,1,2],v:["mastery","achievement"],b:"临床医学8年制+规培+专培，周期极长",p:"25–80k",t:"flat",a:"low",h:"临床医学→住院医师规培→专科方向（骨科/神外/心胸）→主治→副主任"},
+{n:"民航飞行员",c:"REC",g:"交通航空",o:"高薪、高门槛、身体和心理素质双重筛选",d:[0,2,1,1,2],v:["security","achievement"],b:"招飞体检+航校18–24个月，视力身高硬指标",p:"30–120k",t:"up",a:"low",h:"高考招飞/大改驾→航校理论+飞行训练→副驾驶→机长（约6–8年）"},
+{n:"机械/机器人工程师",c:"RCI",g:"先进制造",o:"把图纸变成会动的机器",d:[1,2,0,0,1],v:["mastery","creation"],b:"机械/自动化本科，CAD/CAE 软件熟练",p:"12–30k",t:"up",a:"mid",h:"机械类专业→掌握 SolidWorks/有限元→进机器人或新能源装备厂→转研发岗"},
+{n:"新能源汽车三电工程师",c:"RIC",g:"先进制造",o:"电池/电机/电控，未来十年最缺的硬件岗之一",d:[1,2,0,0,1],v:["mastery","achievement"],b:"车辆/电气/材料本科，懂电池管理系统",p:"18–45k",t:"up",a:"low",h:"电气或车辆工程→学 BMS/电驱→进主机厂或电池厂（宁德/比亚迪/蔚小理）"},
+{n:"电气/自动化工程师",c:"RCI",g:"先进制造",o:"工业世界的神经系统搭建者",d:[1,2,0,0,1],v:["security","mastery"],b:"电气自动化本科，PLC 编程能力",p:"12–28k",t:"flat",a:"mid",h:"电气类专业→学西门子/三菱 PLC→工厂设备岗→系统集成商→甲方电气主管"},
+{n:"高级烘焙师/西点主厨",c:"RAC",g:"餐饮手作",o:"可复制的手艺，能开店也能做品牌",d:[1,1,0,1,1],v:["creation","autonomy"],b:"无学历硬要求，靠作品和门店经验",p:"8–20k",t:"flat",a:"low",h:"烘焙学校或门店学徒→主厨助理→主厨→自有工作室/私房品牌/线上教学"},
+{n:"健身教练/体能训练师",c:"RES",g:"运动健康",o:"身体是产品，个人品牌是资产",d:[1,1,2,2,1],v:["influence","autonomy"],b:"NSCA/ACE/CBBA 等证书，身材即简历",p:"10–35k",t:"up",a:"low",h:"考国际认证→连锁健身房积累客户→私教工作室→线上课程/自媒体变现"},
+{n:"宠物医生",c:"RSI",g:"医疗健康",o:"情感需求爆发期的高增长赛道",d:[1,2,1,2,1],v:["mastery","connection"],b:"动物医学本科，执业兽医师资格证",p:"12–35k",t:"up",a:"low",h:"动物医学专业→考执业兽医师→连锁宠物医院→专科化（影像/外科/牙科）→开店"},
+{n:"商业摄影师/摄像师",c:"RAI",g:"设计创意",o:"用镜头变现审美，接单自由度高",d:[2,1,1,1,1],v:["creation","autonomy"],b:"作品集说话，无学历要求",p:"10–40k",t:"flat",a:"mid",h:"自学器材+后期→免费拍攒作品→电商/婚纱/品牌摄影接单→工作室→品牌视觉顾问"},
+{n:"无人机航拍/测绘工程师",c:"RCI",g:"交通航空",o:"低空经济红利期的技术型工种",d:[1,2,0,0,1],v:["mastery","autonomy"],b:"CAAC 无人机执照，测绘需相关专业",p:"12–30k",t:"up",a:"mid",h:"考 CAAC 执照→影视航拍或电力/国土测绘→项目组长→低空经济方案商"},
+{n:"珠宝首饰匠人/工艺师",c:"RAC",g:"餐饮手作",o:"极致手艺，客单价高、竞争者少",d:[1,1,0,1,1],v:["creation","mastery"],b:"学徒制或工艺美术院校，需长期手上功夫",p:"8–25k",t:"flat",a:"low",h:"工艺美术院校/拜师→工坊学徒→独立设计师→高定工作室+线上私域"},
+{n:"现代农业/智慧农业经营",c:"RIE",g:"农业食品",o:"被严重低估的蓝海，政策与资本双加持",d:[1,1,1,0,1],v:["autonomy","achievement"],b:"农学相关或懂技术+能吃苦",p:"8–25k",t:"up",a:"low",h:"农学/园艺专业或跨界→基地技术员→种植/养殖主管→自营农场+品牌电商"},
+{n:"影视舞台美术/置景师",c:"RAE",g:"文娱传媒",o:"把想象搭成可以走进去的空间",d:[2,1,1,1,1],v:["creation","connection"],b:"美术/舞美专业，能熬夜能扛体力",p:"10–28k",t:"flat",a:"mid",h:"舞美/美术设计专业→剧组助理→美术指导助理→独立美术指导"},
+
+/* ========== I 研究型主导 ========== */
+{n:"数据分析师",c:"ICR",g:"数字技术",o:"用数字讲清楚业务该往哪走",d:[1,2,1,0,1],v:["mastery","achievement"],b:"SQL+Python+统计，本科即可，看项目",p:"15–35k",t:"up",a:"mid",h:"学 SQL/Python/Tableau→做2个真实业务分析项目→互联网或传统行业数据岗→分析专家/数据科学"},
+{n:"算法工程师",c:"ICR",g:"数字技术",o:"薪资天花板最高的技术岗之一",d:[2,2,0,0,2],v:["mastery","achievement"],b:"硕士为主，数学+编程+论文能力",p:"30–80k",t:"up",a:"mid",h:"计算机/数学/统计硕士→刷 LeetCode+复现论文→大厂校招算法岗→资深/专家"},
+{n:"量化研究员",c:"ICE",g:"金融",o:"智力密度和收入都极高的小众赛道",d:[2,2,0,0,2],v:["mastery","achievement"],b:"清北复交/海外名校理工硕士博士",p:"40–150k",t:"flat",a:"mid",h:"数理/CS 硕博→私募或券商金工实习→量化研究员→基金经理"},
+{n:"精算师",c:"ICE",g:"金融",o:"考完证就自带护城河的稳定高薪岗",d:[1,2,0,0,2],v:["security","mastery"],b:"精算/数学/统计本科，需通过北美或中国精算师考试",p:"18–50k",t:"flat",a:"low",h:"精算专业→边工作边考 SOA/CAS 或中精→保险公司精算岗→总精算师"},
+{n:"用户研究员",c:"ISA",g:"数字技术",o:"懂心理又懂商业，AI 时代价值上升的岗位",d:[2,1,1,2,1],v:["mastery","influence"],b:"心理学/社会学/设计背景，会定性+定量",p:"15–35k",t:"up",a:"mid",h:"心理学或 HCI 背景→学访谈+问卷+可用性测试→互联网公司用研岗→研究负责人"},
+{n:"B端/策略产品经理",c:"IEC",g:"数字技术",o:"理解复杂系统、协调多方利益的岗位",d:[2,2,2,1,2],v:["achievement","influence"],b:"无专业限制，重逻辑与业务理解",p:"20–50k",t:"up",a:"mid",h:"技术或运营转岗→做1个完整B端项目→SaaS/企业服务产品经理→产品负责人"},
+{n:"生物医药研发科学家",c:"IRC",g:"医疗健康",o:"长周期、高门槛、成果可署名的科研路径",d:[2,2,0,0,2],v:["mastery","creation"],b:"生物医药博士，实验室经验",p:"20–50k",t:"up",a:"low",h:"生物/药学/化学硕博→药企或 CRO 研发岗→项目负责人→研发总监或创业"},
+{n:"新材料/半导体研发工程师",c:"IRC",g:"先进制造",o:"国产替代主线，国家重点投入方向",d:[1,2,0,0,1],v:["mastery","security"],b:"材料/微电子/化学硕博",p:"18–45k",t:"up",a:"low",h:"材料或微电子专业→晶圆厂/半导体设备商→工艺整合工程师→技术专家"},
+{n:"行业研究员",c:"IEC",g:"金融",o:"靠认知深度吃饭，输出即影响力",d:[2,2,1,0,1],v:["mastery","influence"],b:"名校硕士+行业理解，能写能讲",p:"20–60k",t:"flat",a:"mid",h:"金融/产业背景→券商研究所或产业研究院实习→分析师→首席/买方研究员"},
+{n:"网络安全分析师",c:"ICR",g:"数字技术",o:"攻防对抗型技术岗，人才长期短缺",d:[1,2,0,0,2],v:["mastery","security"],b:"网络/信息安全背景，CISSP/OSCP 等证书加分",p:"18–45k",t:"up",a:"mid",h:"学网络基础+渗透测试→考 CISP/OSCP→安全乙方或甲方安全团队→安全专家"},
+{n:"心理测评/组织诊断顾问",c:"ISC",g:"商业服务",o:"把心理学变成企业愿意付费的工具",d:[2,2,1,2,1],v:["mastery","influence"],b:"心理学硕士+测评工具授权+咨询经验",p:"12–35k",t:"up",a:"mid",h:"应用心理硕士→学人才测评工具→HR 咨询公司或企业 OD 岗→独立顾问"},
+{n:"基础科研学者（天文/地质/物理）",c:"ICR",g:"科研教育",o:"追求纯粹答案，需要长期主义和经济缓冲",d:[2,2,0,0,2],v:["mastery","autonomy"],b:"博士+博士后，教职竞争激烈",p:"10–30k",t:"flat",a:"low",h:"理工博士→博士后→高校教职/科研院所→课题组长，可申请人才计划"},
+{n:"环境/碳排放工程师",c:"ICS",g:"公共事务",o:"双碳政策催生的新兴技术岗",d:[1,2,1,0,1],v:["mastery","influence"],b:"环境/能源专业，懂碳核算标准",p:"12–30k",t:"up",a:"low",h:"环境工程背景→学 ISO14064/碳核算→咨询机构或企业 ESG 部门→碳管理负责人"},
+{n:"临床数据/药物警戒专员",c:"ICS",g:"医疗健康",o:"医药行业里稳定且规范的幕后岗位",d:[0,2,0,1,1],v:["security","mastery"],b:"医学/药学/统计本科，英语好",p:"10–25k",t:"up",a:"mid",h:"医药相关专业→CRO 公司数据管理岗→临床数据经理→药物警戒负责人"},
+
+/* ========== A 艺术型主导 ========== */
+{n:"UI/UX 设计师",c:"AIC",g:"设计创意",o:"审美 + 逻辑 + 共情的三合一岗位",d:[2,1,1,1,1],v:["creation","achievement"],b:"作品集 > 学历，需 Figma 与设计系统思维",p:"12–35k",t:"up",a:"mid",h:"自学设计+交互原理→做3个概念项目→中小厂或外包攒经验→大厂设计岗→设计专家/主理人"},
+{n:"品牌/平面设计师",c:"AEC",g:"设计创意",o:"视觉语言的翻译者，自由职业空间大",d:[2,1,1,1,1],v:["creation","autonomy"],b:"作品集说话，需懂品牌策略不只是排版",p:"10–30k",t:"flat",a:"mid",h:"视觉传达专业或自学→广告公司/品牌方→资深设计→设计总监或独立工作室"},
+{n:"插画师/漫画作者",c:"ARI",g:"设计创意",o:"风格即品牌，可授权、可出版、可周边",d:[2,0,0,0,1],v:["creation","autonomy"],b:"纯靠作品，收入极不稳定期长",p:"6–40k",t:"flat",a:"high",h:"练出辨识度风格→社交平台日更积累粉丝→商业约稿→IP 授权/出版/自有品牌"},
+{n:"短视频导演/编导",c:"AER",g:"文娱传媒",o:"当下最缺人的内容岗位之一",d:[2,1,2,1,1],v:["creation","achievement"],b:"会拍会剪会讲结构，作品即面试",p:"12–35k",t:"up",a:"mid",h:"自学拍摄剪辑→做自己的账号跑通数据→MCN 或品牌方编导→内容负责人"},
+{n:"游戏原画/3D 美术",c:"ARI",g:"文娱传媒",o:"技术美术方向薪资天花板很高",d:[2,1,0,0,1],v:["creation","mastery"],b:"美术功底+软件（ZBrush/Blender/UE）",p:"15–40k",t:"up",a:"high",h:"美术基础→学 PBR 流程与引擎→游戏公司美术岗→主美/技术美术（TA）"},
+{n:"室内/空间设计师",c:"ARC",g:"设计创意",o:"能落地、能收费、能积累口碑的手艺型设计",d:[2,1,1,1,1],v:["creation","achievement"],b:"环境设计专业或培训，需懂施工与材料",p:"10–35k",t:"flat",a:"mid",h:"学 CAD/SketchUp+施工工艺→设计院或家装公司→主案设计师→独立接单/工作室"},
+{n:"服装/时尚设计师",c:"ARE",g:"设计创意",o:"审美 + 供应链 + 品牌运营的复合赛道",d:[2,1,1,1,1],v:["creation","achievement"],b:"服装设计专业或制版功底，需懂面料",p:"10–30k",t:"flat",a:"mid",h:"服装专业→品牌公司设计助理→设计师→主理自有品牌（结合小红书电商）"},
+{n:"文案/内容策划",c:"AES",g:"文娱传媒",o:"AI 冲击下，有洞察的文案反而更值钱",d:[2,1,1,1,1],v:["creation","influence"],b:"写作能力+用户洞察，无学历要求",p:"10–28k",t:"flat",a:"high",h:"练写作+研究爆款结构→广告公司或新媒体→资深文案→内容总监或独立接单"},
+{n:"编剧/小说作者",c:"AIE",g:"文娱传媒",o:"极度头部化，但一旦跑通回报巨大",d:[2,1,0,0,2],v:["creation","autonomy"],b:"纯作品导向，需长期无偿创作期",p:"0–100k",t:"up",a:"mid",h:"大量写+参加编剧 workshop→投稿/网文平台→签约项目→署名作品积累"},
+{n:"音乐制作人/声音设计",c:"AIR",g:"文娱传媒",o:"技术 + 审美，可接商单可做版权",d:[2,1,0,0,1],v:["creation","autonomy"],b:"DAW 软件+乐理，作品即简历",p:"8–30k",t:"up",a:"mid",h:"学 Ableton/Logic→做 demo 上传平台→接广告/游戏配乐→版权收入+制作工作室"},
+{n:"策展人/艺术项目策划",c:"AES",g:"文娱传媒",o:"连接艺术家、资本与公众的枢纽角色",d:[2,1,2,1,1],v:["influence","creation"],b:"艺术史/策展专业或行业人脉",p:"10–30k",t:"flat",a:"low",h:"艺术管理专业→美术馆/画廊实习→项目执行→独立策展人"},
+{n:"播客/自媒体主理人",c:"AES",g:"文娱传媒",o:"一个人就是一家公司，杠杆极高",d:[2,1,2,1,2],v:["autonomy","influence"],b:"无门槛，但需要长期输出和商业敏感度",p:"0–100k",t:"up",a:"mid",h:"选定细分领域→稳定更新100期→私域沉淀→广告/付费社群/课程/带货变现"},
+{n:"动画分镜/导演",c:"AIR",g:"文娱传媒",o:"叙事能力 + 视觉节奏感的稀缺组合",d:[2,1,1,0,1],v:["creation","mastery"],b:"美术或动画专业，需懂镜头语言",p:"12–35k",t:"up",a:"mid",h:"动画专业→动画公司分镜/中期→分镜师→执行导演→导演"},
+{n:"广告创意总监",c:"AIE",g:"文娱传媒",o:"从执行者到判断者，管创意也管人",d:[2,1,2,1,2],v:["influence","achievement"],b:"8年以上广告经验+获奖作品",p:"30–80k",t:"flat",a:"mid",h:"文案或美术入行→资深→创意组长→CD→ECD 或自立创意热店"},
+
+/* ========== S 社会型主导 ========== */
+{n:"心理咨询师",c:"SIA",g:"医疗健康",o:"越老越值钱，但前期投入大、变现慢",d:[2,1,0,2,2],v:["connection","autonomy"],b:"心理学背景+系统受训+督导小时数",p:"8–40k",t:"up",a:"low",h:"心理学学历→长程系统培训（如中挪/中美班）→个体+督导小时→平台入驻→私人执业"},
+{n:"中小学教师",c:"SIA",g:"科研教育",o:"稳定 + 假期 + 社会认同的现实选择",d:[1,2,1,2,2],v:["connection","security"],b:"师范或对应专业+教师资格证+编制考试",p:"8–20k",t:"flat",a:"low",h:"考教资→校招或考编→公立学校→骨干教师→教研组长/管理岗"},
+{n:"高校教师/讲师",c:"SIA",g:"科研教育",o:"自由度最高的稳定工作，但要熬论文",d:[2,2,1,1,2],v:["autonomy","mastery"],b:"博士学位+科研成果",p:"12–35k",t:"flat",a:"low",h:"博士→博士后（部分院校）→讲师→副教授→教授，或转应用型高校"},
+{n:"职业规划师/生涯教练",c:"SEC",g:"商业服务",o:"帮别人找路，自己先要走通",d:[2,1,2,2,1],v:["influence","autonomy"],b:"GCDF/BCC 等认证+行业阅历",p:"10–40k",t:"up",a:"mid",h:"HR 或行业资深背景→考生涯规划师认证→个案积累→自媒体获客→独立执业"},
+{n:"康复治疗师",c:"SIR",g:"医疗健康",o:"老龄化刚需，公立私立都有缺口",d:[1,2,1,2,1],v:["connection","security"],b:"康复治疗学专业+治疗师资格证",p:"8–20k",t:"up",a:"low",h:"康复专业→考治疗师证→医院康复科或康复机构→治疗师长→私立康复诊所"},
+{n:"护士/护理管理者",c:"SIR",g:"医疗健康",o:"就业确定性最高，但强度也最高",d:[0,2,1,2,2],v:["security","connection"],b:"护理专业+护士执业证",p:"8–20k",t:"up",a:"low",h:"护理专业→考执业证→医院科室→专科护士（ICU/手术室/伤口造口）→护士长"},
+{n:"HRBP/组织发展专家",c:"SIE",g:"商业服务",o:"懂业务又懂人，是 HR 里最值钱的方向",d:[1,2,2,2,2],v:["influence","achievement"],b:"3–5年 HR 经验+业务理解能力",p:"15–40k",t:"flat",a:"mid",h:"招聘或培训模块入行→轮岗补齐六大模块→业务线 HRBP→OD/HRD"},
+{n:"企业培训师/内训讲师",c:"SEI",g:"商业服务",o:"把经验产品化，一天课酬抵一个月工资",d:[2,1,2,2,2],v:["influence","autonomy"],b:"某领域 5 年以上实战+授课能力",p:"15–60k",t:"up",a:"mid",h:"业务岗做出成绩→内部转培训→企业大学讲师→自由讲师（按天计费 5k–30k/天）"},
+{n:"社群运营/用户增长",c:"SAE",g:"数字技术",o:"靠人情味和节奏感做规模化留存",d:[1,1,2,2,1],v:["influence","achievement"],b:"无硬门槛，看案例和数据结果",p:"10–30k",t:"flat",a:"high",h:"做自己的社群跑通模型→互联网或消费品牌运营岗→增长负责人→自己创业"},
+{n:"公益/社工项目负责人",c:"SAE",g:"公共事务",o:"意义感最强，薪资天花板较低",d:[1,1,2,2,2],v:["connection","influence"],b:"社会工作专业或公益行业经验",p:"7–18k",t:"flat",a:"low",h:"社工专业→公益机构项目执行→项目官员→项目总监，或转 CSR/ESG 岗"},
+{n:"注册营养师",c:"SRI",g:"运动健康",o:"健康消费升级下的轻创业好赛道",d:[1,2,1,2,1],v:["connection","autonomy"],b:"营养/医学背景+注册营养师（RD）资格",p:"8–25k",t:"up",a:"mid",h:"考 RD→医院营养科或健康管理机构→私人营养顾问→线上课程+私域变现"},
+{n:"早教/儿童发展指导师",c:"SAC",g:"科研教育",o:"家庭付费意愿最强的教育细分",d:[1,1,2,2,1],v:["connection","creation"],b:"学前教育/心理学背景+相关证书",p:"8–20k",t:"flat",a:"low",h:"学前教育专业→早教机构教师→教学主管→园长或自营工作室"},
+{n:"客户成功经理",c:"SCE",g:"商业服务",o:"SaaS 行业核心岗，续费率就是 KPI",d:[1,2,2,2,2],v:["achievement","connection"],b:"懂产品+懂客户业务，沟通能力强",p:"15–40k",t:"up",a:"mid",h:"客服或销售支持转岗→SaaS 公司 CSM→高级 CSM→客户成功总监"},
+{n:"猎头顾问",c:"SEI",g:"商业服务",o:"高强度、高提成、极锻炼商业判断",d:[1,1,2,1,2],v:["achievement","influence"],b:"无硬门槛，抗压和销售能力决定一切",p:"10–60k",t:"flat",a:"mid",h:"入行做 Researcher→顾问→百万顾问→团队 leader 或自立门户"},
+{n:"全科/内科医生",c:"SIR",g:"医疗健康",o:"需要长期共情能力的深度人际工作",d:[1,2,1,2,2],v:["connection","mastery"],b:"临床医学本科以上+规培+执业证",p:"15–50k",t:"flat",a:"low",h:"临床医学→规培→内科专科方向→主治→副主任，或转私立/互联网医疗"},
+{n:"特殊教育教师",c:"SRI",g:"科研教育",o:"缺口大、政策扶持、情感回报极高",d:[1,2,1,2,2],v:["connection","security"],b:"特殊教育专业或教资+相关培训",p:"7–18k",t:"up",a:"low",h:"特教专业→公立特校或康复机构→骨干教师→机构负责人或家庭干预指导"},
+
+/* ========== E 企业型主导 ========== */
+{n:"创业者/公司创始人",c:"EIC",g:"创业经营",o:"把所有能力打包变现，风险与自由同源",d:[2,2,2,1,2],v:["autonomy","achievement"],b:"无门槛，但需要资源、认知和极强抗压",p:"0–无上限",t:"flat",a:"low",h:"先在行业里做到能独立交付→找到真实付费需求→小规模验证→融资或自举扩张"},
+{n:"品牌市场负责人",c:"EAC",g:"文娱传媒",o:"用内容和渠道建立心智，直接影响营收",d:[2,1,2,1,2],v:["influence","achievement"],b:"5年以上市场经验+能拿结果",p:"25–70k",t:"flat",a:"mid",h:"市场专员→内容/活动/投放轮岗→品牌经理→市场总监→CMO"},
+{n:"大客户销售/销售总监",c:"ESR",g:"商业服务",o:"收入上限最高的岗位之一，纯结果导向",d:[1,2,2,1,2],v:["achievement","influence"],b:"无学历硬要求，看业绩和抗压",p:"15–100k",t:"flat",a:"mid",h:"B端销售入行→深耕一个行业3年→大客户经理→销售总监→合伙人/自己开公司"},
+{n:"电商运营操盘手",c:"ECR",g:"创业经营",o:"数据敏感+节奏感，能直接创造 GMV",d:[1,2,1,0,2],v:["achievement","autonomy"],b:"平台实操经验，看店铺数据",p:"12–45k",t:"up",a:"high",h:"从店铺助理做起→精通一个平台（天猫/抖音/拼多多）→操盘手→代运营或自营品牌"},
+{n:"直播主播/直播操盘手",c:"EAS",g:"文娱传媒",o:"高强度高回报，人设即资产",d:[1,1,2,1,2],v:["achievement","autonomy"],b:"表达力+抗压力，垂类知识加分",p:"10–200k",t:"flat",a:"mid",h:"选垂类→日播练手感→跑通单场数据→签 MCN 或自建团队→品牌化"},
+{n:"投资人/FA 顾问",c:"EIC",g:"金融",o:"靠认知和人脉赚钱，前期极难入行",d:[2,2,2,0,2],v:["achievement","influence"],b:"名校+金融/产业背景+行业人脉",p:"25–150k",t:"down",a:"mid",h:"投行/咨询/产业背景→FA 或 VC 分析师→投资经理→VP/合伙人"},
+{n:"管理咨询顾问",c:"EIC",g:"商业服务",o:"三年顶别人五年的成长速度",d:[2,2,2,1,2],v:["mastery","achievement"],b:"名校本科/硕士，Case 面试能力",p:"20–60k",t:"flat",a:"mid",h:"MBB 或本土头部咨询→顾问→项目经理→跳甲方战略部或 PE，或自立咨询"},
+{n:"项目经理/交付负责人",c:"ECR",g:"商业服务",o:"协调资源拿结果，跨行业通用能力",d:[1,2,2,1,2],v:["achievement","security"],b:"PMP/敏捷认证+行业经验",p:"15–40k",t:"flat",a:"mid",h:"项目助理→考 PMP→独立带项目→项目群经理→PMO 负责人或交付总监"},
+{n:"供应链/采购经理",c:"ERC",g:"先进制造",o:"降本增效直接体现在利润表上",d:[1,2,1,1,2],v:["security","achievement"],b:"供应链/物流专业或制造业经验",p:"15–40k",t:"up",a:"mid",h:"采购或计划专员→品类经理→供应链经理→供应链总监（跨境电商需求旺盛）"},
+{n:"公关/政府事务经理",c:"EAS",g:"公共事务",o:"关系与叙事的经营，越资深越稀缺",d:[1,2,2,2,2],v:["influence","security"],b:"传播/法律/公共管理背景+人脉",p:"15–45k",t:"flat",a:"low",h:"公关公司或企业传播岗→资深公关→PR 总监，或转 GR/政策研究"},
+{n:"跨境电商操盘手",c:"ECI",g:"创业经营",o:"中国供应链 + 海外流量红利的组合套利",d:[1,2,1,0,2],v:["achievement","autonomy"],b:"英语能力+平台运营经验",p:"15–50k",t:"up",a:"mid",h:"亚马逊/TikTok Shop/Shopee 单平台深耕→选品+投放跑通→操盘手→自建品牌出海"},
+{n:"商业地产招商/运营",c:"ECR",g:"商业服务",o:"资源型岗位，人脉即生产力",d:[1,2,2,1,2],v:["achievement","influence"],b:"地产或零售行业经验",p:"12–40k",t:"down",a:"low",h:"招商专员→招商经理→项目总→商业运营总监，或转消费品牌拓展"},
+{n:"商事律师",c:"EIS",g:"公共事务",o:"专业壁垒 + 商业属性，收入随年限陡增",d:[1,2,2,1,2],v:["mastery","achievement"],b:"法考通过+律所执业，红圈所看学历",p:"15–80k",t:"flat",a:"mid",h:"过法考→律所实习律师→授薪律师→提成律师→合伙人"},
+{n:"独立开发者/SaaS 主理人",c:"EIR",g:"创业经营",o:"一个人做产品，一次开发长期收费",d:[2,2,1,0,2],v:["autonomy","creation"],b:"编程能力+产品思维+营销能力",p:"0–100k",t:"up",a:"mid",h:"做小工具免费上线→找到愿意付费的需求→做 MVP→SEO/社媒获客→规模化"},
+
+/* ========== C 常规型主导 ========== */
+{n:"财务经理/财务总监",c:"CIE",g:"金融",o:"企业的守门人，越规范的行业越吃香",d:[0,2,1,1,2],v:["security","mastery"],b:"会计本科+CPA/中级职称+经验",p:"15–50k",t:"flat",a:"mid",h:"会计岗→总账/成本/资金轮岗→财务经理→CFO，考 CPA 是关键加速器"},
+{n:"审计师",c:"CIE",g:"金融",o:"高强度成长期，3年后出路很宽",d:[0,2,1,0,2],v:["mastery","achievement"],b:"会计/审计本科，四大看英语和学校",p:"12–40k",t:"flat",a:"mid",h:"考 CPA→会计师事务所审计岗→高级审计员→经理，或跳甲方财务/投行"},
+{n:"数据治理/BI 工程师",c:"CIR",g:"数字技术",o:"让公司数据可信可用的基础设施岗",d:[1,2,0,0,1],v:["mastery","security"],b:"SQL+数据仓库+ETL 能力",p:"18–40k",t:"up",a:"mid",h:"学 SQL/数仓建模→数据开发或 BI 岗→数据平台负责人→数据架构师"},
+{n:"法务合规经理",c:"CIE",g:"公共事务",o:"风险越被重视，这个岗位越值钱",d:[1,2,1,1,2],v:["security","mastery"],b:"法学本科+法考通过+行业经验",p:"15–45k",t:"up",a:"mid",h:"过法考→律所或企业法务→合规专员→法务合规经理→法务总监"},
+{n:"银行/证券中后台岗",c:"CIE",g:"金融",o:"稳定体面，但成长性和薪资弹性有限",d:[0,2,0,1,1],v:["security","connection"],b:"金融经济本科+校招，名校有优势",p:"10–30k",t:"down",a:"mid",h:"校招进银行/券商→清算/风控/运营岗→主管→部门总，或考公/转金融科技"},
+{n:"供应链计划/物流管理",c:"CRE",g:"先进制造",o:"数字驱动的效率岗位，制造业刚需",d:[0,2,1,0,1],v:["security","achievement"],b:"物流/工业工程专业，ERP 系统熟练",p:"12–30k",t:"up",a:"mid",h:"计划专员→需求计划/生产计划→供应链计划经理→供应链总监"},
+{n:"质量管理 QA/QC",c:"CIR",g:"先进制造",o:"规则清晰、路径明确、可考证进阶",d:[0,2,0,0,1],v:["security","mastery"],b:"理工科背景，六西格玛/ISO 体系证书",p:"10–25k",t:"flat",a:"mid",h:"QC 检验员→QA 工程师→考六西格玛绿带/黑带→质量经理→质量总监"},
+{n:"行政/办公室主任",c:"CES",g:"商业服务",o:"组织内部的润滑剂，中小企业不可替代",d:[0,2,1,2,2],v:["security","connection"],b:"无硬门槛，看重细致与协调能力",p:"8–22k",t:"flat",a:"high",h:"行政专员→行政主管→办公室主任/行政经理→转 HR 或总助方向"},
+{n:"税务顾问/税务师",c:"CIE",g:"金融",o:"专业性强、客户粘性高的顾问型岗位",d:[1,2,1,1,1],v:["mastery","autonomy"],b:"税务师/CPA 证书+税法实操",p:"12–40k",t:"up",a:"mid",h:"考税务师/CPA→事务所税务岗→高级顾问→税务经理或独立税务咨询"},
+{n:"医疗信息化/病案管理",c:"CSI",g:"医疗健康",o:"医疗 + IT 交叉，医院编制内的稳定岗",d:[1,2,0,1,1],v:["security","mastery"],b:"医学信息/病案专业，DRG 知识加分",p:"8–22k",t:"up",a:"mid",h:"病案或医学信息专业→医院病案科→DRG/医保专员→信息科管理岗"},
+{n:"国际贸易单证/报关",c:"CIE",g:"商业服务",o:"流程化程度高，跨境贸易的基础岗位",d:[0,2,0,1,1],v:["security","connection"],b:"报关员/单证员证书+英语",p:"8–20k",t:"flat",a:"high",h:"考单证员/报关水平测试→外贸公司单证岗→主管→关务经理，或转跨境电商"},
+{n:"出版编辑/内容审校",c:"CAI",g:"文娱传媒",o:"安静、有序、以文字为中心的工作",d:[1,2,0,1,1],v:["mastery","autonomy"],b:"中文/新闻专业+文字功底，出版资格证的",p:"8–20k",t:"down",a:"high",h:"出版社或新媒体编辑助理→策划编辑→考出版专业资格→主编或自由撰稿"},
+{n:"知识管理/档案管理",c:"CIR",g:"商业服务",o:"把组织记忆变成可检索的资产",d:[1,2,0,1,1],v:["security","mastery"],b:"信息管理/档案学专业，体制内机会多",p:"8–22k",t:"flat",a:"mid",h:"信息管理专业→企业文档或知识库岗→知识管理专员→可考公/事业编"},
+{n:"薪酬绩效专员",c:"CEI",g:"商业服务",o:"HR 里最量化、最容易做出成绩的方向",d:[1,2,1,1,2],v:["mastery","security"],b:"HR 经验+Excel/数据能力",p:"10–30k",t:"flat",a:"mid",h:"HR 助理→薪酬绩效模块→C&B 经理→HRD，或转管理咨询薪酬方向"},
+{n:"政府采购/招投标专员",c:"CEC",g:"公共事务",o:"规则明确、专业性强，B2G 赛道必备",d:[0,2,1,1,2],v:["security","mastery"],b:"熟悉招投标法+标书撰写能力",p:"10–25k",t:"flat",a:"mid",h:"企业投标专员→标书主管→商务经理，或转招标代理机构"},
+{n:"保险核保/理赔",c:"CIS",g:"金融",o:"专业判断型后台岗，稳定且可深耕",d:[0,2,1,1,2],v:["security","mastery"],b:"保险/医学/法律背景，核保师资格",p:"10–28k",t:"flat",a:"mid",h:"保险公司理赔或核保岗→资深核保师→核保主管，医学背景更有优势"}
+];
+
+</script>
+<script>
+/**
+ * 计分与判定引擎 v1.0
+ * ==================================================================
+ * 四层结构：
+ *   Layer 1  原始分聚合（含反向计分）
+ *   Layer 2  标准化 → 0-100 画像分 + 个人内 z 分
+ *   Layer 3  组合判定 → Holland 三字母码 / 一致性 / 区分度 / 大五风格 / 价值锚
+ *   Layer 4  职业匹配 → Holland 六边形邻接加权 + 大五要求适配 + 价值观对齐
+ * ==================================================================
+ */
+(function (g) {
+"use strict";
+
+/* ---------- 常量 ---------- */
+var HEX = ["R", "I", "A", "S", "E", "C"];          // Holland 环形顺序
+var BIG5 = ["O", "C5", "E5", "A5", "N5"];
+var VALUES = ["achievement", "influence", "mastery", "creation", "autonomy", "security", "connection"];
+
+var TYPE_NAME = {
+  R: "现实型 Realistic", I: "研究型 Investigative", A: "艺术型 Artistic",
+  S: "社会型 Social",     E: "企业型 Enterprising",  C: "常规型 Conventional"
+};
+var TYPE_SHORT = { R: "动手造物", I: "追根究底", A: "审美原创", S: "点亮他人", E: "破局成交", C: "秩序精算" };
+
+var VALUE_NAME = {
+  achievement: "成就", influence: "影响", mastery: "专精",
+  creation: "创造", autonomy: "自主", security: "安全", connection: "联结"
+};
+
+var BIG5_NAME = { O: "开放性", C5: "尽责性", E5: "外向性", A5: "宜人性", N5: "情绪稳定性" };
+
+/* ---------- 常模（冷启动用理论线性映射，收集数据后替换为真实百分位） ---------- */
+/* 结构: NORMS[dim] = [p10,p25,p50,p75,p90] 原始分切点，用于插值出百分位          */
+var NORMS = null;   // ← 上线 300+ 份样本后填入，见 docs/方法论.md 第 5 节
+
+/* ==================================================================
+   Layer 1 + 2  原始分 → 画像分
+   ================================================================== */
+function aggregate(answers, items) {
+  var riP1 = {}, riP3 = {}, riP3Max = {}, b5 = {}, b5n = {}, valCount = {};
+  HEX.forEach(function (t) { riP1[t] = 0; riP3[t] = 0; riP3Max[t] = 0; });
+  BIG5.forEach(function (t) { b5[t] = 0; b5n[t] = 0; });
+  VALUES.forEach(function (v) { valCount[v] = 0; });
+
+  // Part3 每型的"可达上限"（用于归一化，消除题型配额不均）
+  items.forEach(function (q) {
+    if (q.sec !== 3) return;
+    ["a", "b"].forEach(function (side) {
+      var ri = (q[side].hit && q[side].hit.RI) || {};
+      for (var t in ri) riP3Max[t] += ri[t];
+    });
+  });
+
+  // Part1 每型题数（用于归一化上下限：n 题 × 1..5）。题库扩到 5 题/型后不能硬编码
+  var n1 = {};
+  HEX.forEach(function (t) { n1[t] = 0; });
+  items.forEach(function (q) { if (q.sec === 1) n1[q.k]++; });
+
+  var answered = 0;
+  items.forEach(function (q) {
+    var a = answers[q.id];
+    if (a === undefined || a === null) return;
+    answered++;
+
+    if (q.sec === 1) {                       // Likert 1-5 → RIASEC
+      riP1[q.k] += a;
+    } else if (q.sec === 2) {                // Likert 1-5 → 大五（含反向）
+      b5[q.k] += q.r ? (6 - a) : a;
+      b5n[q.k] += 1;
+    } else if (q.sec === 3) {                // 强迫二选一 → RIASEC + 价值观
+      var opt = q[a === 1 ? "a" : "b"];      // a=1 选左侧, a=2 选右侧
+      if (opt && opt.hit) {
+        var ri = opt.hit.RI || {};
+        for (var t in ri) riP3[t] += ri[t];
+        if (opt.hit.V) valCount[opt.hit.V] += 1;
+      }
+    }
+  });
+
+  /* ---- 标准化 ---- */
+  var pct = {};   // 0-100 画像分
+
+  HEX.forEach(function (t) {
+    var p1 = lin(riP1[t], n1[t], n1[t] * 5);                        // n题×(1..5)，n1 由题库动态统计
+    var p3 = riP3Max[t] > 0 ? lin(riP3[t], 0, riP3Max[t]) : null;
+    pct["RI_" + t] = p3 === null ? p1 : (0.82 * p1 + 0.18 * p3);
+    // Part1 有 24 题(每型4题, 分辨率细)，Part3 仅 9 题(每型3档: 0/2/4/6, 分辨率粗)。
+    // 权重给到 0.26 时，Part3 会带来 ±26 分的跳变并制造虚假区分度，故降到 0.18。
+  });
+
+  BIG5.forEach(function (t) {
+    var n = b5n[t] || 1;
+    pct["B5_" + t] = lin(b5[t], n * 1, n * 5);
+  });
+
+  // 价值观：按被选中次数排序（配额不同，用 rank 而非百分比）
+  var valRank = VALUES.map(function (v) { return { v: v, n: valCount[v] }; })
+                      .sort(function (x, y) { return y.n - x.n; });
+
+  return { riP1: riP1, riP3: riP3, b5: b5, pct: pct, valRank: valRank, answered: answered };
+}
+
+function lin(raw, lo, hi) { return clamp((raw - lo) / (hi - lo) * 100, 0, 100); }
+function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+
+/* ---- 个人内 z 分（用于判定三字母码与区分度）---- */
+function withinPerson(agg) {
+  var v = HEX.map(function (t) { return agg.pct["RI_" + t]; });
+  var mean = v.reduce(function (a, b) { return a + b; }, 0) / v.length;
+  var sd = Math.sqrt(v.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / v.length);
+  var z = {};
+  // sd≈0 → 六型无差异，返回全 0，交给 flat 分支处理，绝不编造"鲜明"结论
+  HEX.forEach(function (t) { z[t] = sd < 0.5 ? 0 : (agg.pct["RI_" + t] - mean) / sd; });
+  return { mean: mean, sd: sd, z: z };
+}
+
+/* ==================================================================
+   Layer 3  组合判定
+   ================================================================== */
+function hexDist(a, b) {                    // Holland 环形距离 0..3
+  var d = Math.abs(HEX.indexOf(a) - HEX.indexOf(b));
+  return Math.min(d, 6 - d);
+}
+function adjWeight(d) { return d === 0 ? 1.0 : d === 1 ? 0.55 : d === 2 ? 0.22 : 0.0; }
+
+function buildProfile(answers, items) {
+  var agg = aggregate(answers, items);
+  var wp = withinPerson(agg);
+  var pct = agg.pct;
+
+  // --- 三字母码：按个人内 z 分排序（避免整体作答偏高/偏低导致误判）---
+  var order = HEX.slice().sort(function (a, b) { return wp.z[b] - wp.z[a]; });
+  var code = order.slice(0, 3).join("");
+
+  // --- 一致性 consistency：Top2 在环形上的距离（越近越内聚，方向越清晰）---
+  var consistency = hexDist(order[0], order[1]);          // 0=极内聚 3=矛盾
+  var consistencyLabel = ["高度内聚", "较为内聚", "跨度较大", "跨度极大"][consistency];
+
+  // --- 区分度 differentiation：用 0-100 画像分的绝对极差（Holland 分化指数思路）
+  //     不用 z 分差：六型只差 6 分时 sd 极小，z 差会虚高到 2.1，把"没偏好"误判成"非常鲜明"
+  var hi = pct["RI_" + order[0]], lo = pct["RI_" + order[order.length - 1]];
+  var spread = hi - lo;
+  var diff = spread, diffZ = wp.z[order[0]] - wp.z[order[order.length - 1]];
+  var diffLabel = spread >= 45 ? "非常鲜明" : spread >= 28 ? "比较鲜明" : spread >= 14 ? "中等" : "较为均衡";
+  var flat = spread < 14;                                   // 画像平坦 → 走"广谱推荐"分支
+
+  // --- 大五风格 ---
+  var traits = BIG5.map(function (t) { return { k: t, name: BIG5_NAME[t], pct: pct["B5_" + t] }; })
+                   .sort(function (a, b) { return b.pct - a.pct; });
+
+  // --- 价值锚 ---
+  var values = agg.valRank.slice(0, 3).map(function (r) { return r.v; });
+
+  return {
+    pct: pct, riP1: agg.riP1, order: order, code: code,
+    consistency: consistency, consistencyLabel: consistencyLabel,
+    diff: diff, diffZ: diffZ, spread: spread, diffLabel: diffLabel, flat: flat,
+    traits: traits, values: values, valRank: agg.valRank,
+    answered: agg.answered
+  };
+}
+
+/* ==================================================================
+   Layer 4  职业匹配
+   ================================================================== */
+function codeWeights(code) {
+  // 三字母码 → 六型权重（位置权重 + 环形邻接渗透），归一化
+  var posW = [0.50, 0.30, 0.20];
+  var base = {}; HEX.forEach(function (t) { base[t] = 0; });
+  for (var i = 0; i < code.length; i++) {
+    var L = code[i];
+    if (base[L] === undefined) continue;
+    base[L] += posW[i];
+  }
+  var w = {}; HEX.forEach(function (t) { w[t] = 0; });
+  HEX.forEach(function (t) {
+    if (!base[t]) return;
+    HEX.forEach(function (u) { w[u] += base[t] * adjWeight(hexDist(t, u)) * (t === u ? 0.65 : 0.35); });
+  });
+  var sum = 0; HEX.forEach(function (t) { sum += w[t]; });
+  if (sum > 0) HEX.forEach(function (t) { w[t] /= sum; });
+  return w;
+}
+
+var B5_THRESHOLD = { 2: 58, 1: 45 };   // 要求等级 → 及格百分位
+
+/* 单个大五维度的适配分 0..115
+   设计要点：用"加权平均"而非"求和"，否则要求维度越多的职业（如医生 5 项）
+   会被系统性压低，导致冷门高门槛职业永远排不进 Top —— 实测覆盖率只有 46/88。 */
+function dimFit(u, d) {
+  // 以"刚好达标"为中性点 50：高于要求加分，低于要求扣分。
+  // 上一版用"只罚不奖"的写法导致多数用户饱和在 ~100，几乎不产生区分度
+  // （实测职业覆盖率从 46 掉到 35），故改为双向线性。
+  var need = B5_THRESHOLD[d] || 45;
+  return clamp(50 + (u - need) * 1.1, 0, 100);
+}
+
+function matchOccupations(prof, occList) {
+  var out = [];
+  occList.forEach(function (o) {
+    var w = codeWeights(o.c);
+    var codeMatch = 0;
+    HEX.forEach(function (t) { codeMatch += w[t] * prof.pct["RI_" + t]; });
+
+    // 精确码奖励：用户 Top3 集合与职业码重合度
+    var userSet = prof.order.slice(0, 3);
+    var overlap = 0;
+    for (var i = 0; i < o.c.length; i++) if (userSet.indexOf(o.c[i]) >= 0) overlap++;
+    var exactBonus = (overlap === 3 ? 9 : overlap === 2 ? 4.5 : 0) + (o.c === prof.code ? 5 : 0);
+
+    // 大五要求适配
+    var num = 0, den = 0;
+    for (var j = 0; j < BIG5.length; j++) {
+      var d = o.d[j]; if (!d) continue;
+      var wt = d === 2 ? 1.0 : 0.5;
+      num += wt * dimFit(prof.pct["B5_" + BIG5[j]], d); den += wt;
+    }
+    var demandFit = den > 0 ? num / den : 50;   // 无风格要求 → 中性偏上
+
+    // 价值观对齐
+    var vn = 0;
+    (o.v || []).forEach(function (v) { if (prof.values.indexOf(v) >= 0) vn++; });
+    var valueFit = (o.v && o.v.length) ? (vn / o.v.length) * 100 : 50;
+
+    var raw = 0.60 * codeMatch + 0.22 * demandFit + 0.13 * valueFit + 0.05 * exactBonus;
+
+    out.push({
+      occ: o, score: raw,
+      parts: { codeMatch: codeMatch, demandFit: demandFit, valueFit: valueFit, exactBonus: exactBonus }
+    });
+  });
+
+  out.sort(function (a, b) { return b.score - a.score; });
+  var mx = out.length ? out[0].score : 1, mn = out.length ? out[out.length - 1].score : 0;
+  // 画像越扁平 → 置信度越低 → 展示分区间被压缩，避免给"随便答答"的用户一个 99 分的假结论
+  var clarity = clamp((prof.spread - 10) / 40, 0.30, 1);
+  var span = Math.max(mx - mn, 1e-6);
+  out.forEach(function (r) {
+    r.fit = clamp(Math.round(11 + (r.score - mn) / span * 88 * clarity), 1, 99);
+  });
+  out.clarity = clarity;
+  return out;
+}
+
+/* 多样性重排：同一 g 大类每多一个就递减权重。
+   否则 R-A 型用户的 Top10 会塞满"插画/摄影/动画/烘焙/珠宝"，
+   看起来像同一个建议重复十遍，也造成职业库覆盖率坍塌。 */
+function diversify(ranked, n, step) {
+  step = step || 5;
+  var pool = ranked.slice(), picked = [], gCnt = {}, cCnt = {};
+  function penalty(o) {
+    return (gCnt[o.g || "其他"] || 0) * step + (cCnt[o.c] || 0) * step * 0.9;
+  }
+  while (picked.length < n && pool.length) {
+    var bi = 0, bv = -Infinity;
+    for (var i = 0; i < pool.length; i++) {
+      var adj = pool[i].score - penalty(pool[i].occ);
+      if (adj > bv) { bv = adj; bi = i; }
+    }
+    var pick = pool.splice(bi, 1)[0];
+    gCnt[pick.occ.g || "其他"] = (gCnt[pick.occ.g || "其他"] || 0) + 1;
+    cCnt[pick.occ.c] = (cCnt[pick.occ.c] || 0) + 1;
+    pick.divScore = bv;
+    picked.push(pick);
+  }
+  // 重排后重算展示分。关键：必须沿用「全库」的 min/max 标尺，
+  // 若用被选中子集自身做 min-max，末位永远被压到 11 分，看起来像"不推荐"。
+  if (picked.length && ranked.length > 1) {
+    var amx = ranked[0].score, amn = ranked[ranked.length - 1].score, asp = Math.max(amx - amn, 1e-6);
+    var cl = ranked.clarity === undefined ? 1 : ranked.clarity;
+    picked.forEach(function (r) {
+      r.rawFit = r.fit;
+      r.fit = clamp(Math.round(11 + (r.divScore - amn) / asp * 88 * cl), 1, 99);
+    });
+  }
+  return picked;
+}
+
+/* 反向匹配 → 避坑清单
+   必须传入已匹配结果：上一版只用"环形距离 + 大五缺口"打分，
+   导致同一个职业同时出现在 Top 推荐和避坑里（SER 型的"健身教练"就是这个问题）。 */
+function antiMatch(prof, occList, matched, topN) {
+  topN = topN || 12;
+  var banned = {};
+  if (matched && matched.length) matched.slice(0, topN).forEach(function (m) { banned[m.occ.n] = 1; });
+
+  // 候选池：真实匹配分排在后半段的职业（保证避坑清单本身是自洽的低分）
+  var pool = matched && matched.length > 20
+    ? matched.slice(Math.floor(matched.length * 0.45))
+    : (matched || []).slice();
+
+  return pool.filter(function (m) { return !banned[m.occ.n]; }).map(function (m) {
+    var o = m.occ;
+    var d = hexDist(prof.order[0], o.c[0]);
+    var strain = 0;
+    for (var j = 0; j < BIG5.length; j++) {
+      if (o.d[j] === 2 && prof.pct["B5_" + BIG5[j]] < 38) strain += 2;
+      else if (o.d[j] === 1 && prof.pct["B5_" + BIG5[j]] < 30) strain += 1;
+    }
+    return { occ: o, risk: d * 10 + strain * 8 + (100 - m.fit) * 0.25, fit: m.fit };
+  }).sort(function (a, b) { return b.risk - a.risk; });
+}
+
+/* ==================================================================
+   Layer 5  人格标签与解读文案生成
+   ================================================================== */
+var ARCHETYPE = {
+  R: { name: "建造者", en: "The Builder", line: "你把想法变成能被摸到的东西。" },
+  I: { name: "解密者", en: "The Decoder", line: "你不满足于答案，你要的是原理。" },
+  A: { name: "造物者", en: "The Maker",  line: "你天生要创造没人要求你做的东西。" },
+  S: { name: "点燃者", en: "The Igniter", line: "你让身边的人变得比原来更好。" },
+  E: { name: "破局者", en: "The Mover",   line: "你把可能性变成已经发生的事。" },
+  C: { name: "秩序师", en: "The Systematizer", line: "你在混乱里建立可复用的秩序。" }
+};
+
+var MODIFIER = [
+  { k: "O",  hi: "跨界", lo: "务实" },
+  { k: "C5", hi: "精准", lo: "随性" },
+  { k: "E5", hi: "外向", lo: "静默" },
+  { k: "A5", hi: "温和", lo: "锋利" },
+  { k: "N5", hi: "抗压", lo: "敏感" }
+];
+
+function buildLabel(prof) {
+  var base = ARCHETYPE[prof.order[0]];
+  // 选一个"最有辨识度"的修饰词：偏离 50 最远的大五维度
+  var best = null;
+  prof.traits.forEach(function (t) {
+    var m = MODIFIER.filter(function (x) { return x.k === t.k; })[0];
+    if (!m) return;
+    var dev = Math.abs(t.pct - 50);
+    if (!best || dev > best.dev) best = { dev: dev, word: t.pct >= 50 ? m.hi : m.lo };
+  });
+  var mod = best && best.dev >= 18 ? best.word : "";
+  var second = ARCHETYPE[prof.order[1]];
+  return {
+    full: mod ? mod + "的" + base.name : base.name,
+    en: base.en,
+    line: base.line,
+    blend: second ? base.name + " × " + second.name : base.name,
+    modifier: mod
+  };
+}
+
+/* 天赋三角：三条最突出的可迁移优势 */
+var TALENT_FLOOR = 46;   // 低于此分不称为"天赋"
+
+function buildTalents(prof) {
+  var out = [];
+  prof.order.slice(0, 3).forEach(function (t, i) {
+    var v = prof.pct["RI_" + t];
+    out.push({
+      rank: i + 1, type: t, name: TYPE_SHORT[t], pct: Math.round(v),
+      solid: v >= TALENT_FLOOR,          // true=实打实的优势 false=相对靠前但不突出
+      desc: v >= TALENT_FLOOR ? TALENT_DESC[t] : SOFT_DESC[t]
+    });
+  });
+  return out;
+}
+var SOFT_DESC = {
+  R: "动手落地不是你的强项区，但在必要时你能补位，不会成为短板。",
+  I: "你不排斥分析，只是它不是你的主要驱动力；可以借助工具或搭档补足。",
+  A: "审美表达不是你的天然语言，但你能识别好坏，也愿意为它让路。",
+  S: "人际不是你的主战场，但你能维持必要的协作关系。",
+  E: "推动和说服对你不是本能，但你能在明确目标下做到。",
+  C: "秩序和细节不是你的偏好，但你能在关键节点上守住底线。"
+};
+var TALENT_DESC = {
+  R: "能把方案落地成可用的实物或流程，是团队里真正「做出来」的那个人。",
+  I: "能穿透表象找到根因，复杂问题到你手里会被拆成可解的结构。",
+  A: "对形式、节奏和表达有天然判断力，能产出别人抄不走的东西。",
+  S: "能读懂没说出口的需求，让人愿意信任你、跟着你走。",
+  E: "能推动事情发生：定目标、说服人、承担风险并拿到结果。",
+  C: "能把混乱整理成可复用、可核查的系统，是可靠性的来源。"
+};
+
+/* 隐藏优势：稀有组合 */
+var RARE_COMBOS = [
+  { need: ["I", "E"], gap: 2, title: "能把复杂讲简单", desc: "研究型深度 + 企业型表达的稀有组合。你既能搞懂，也能说服——这是咨询、行业研究、技术布道的核心能力。" },
+  { need: ["A", "C"], gap: 2, title: "能落地的审美", desc: "艺术型原创 + 常规型严谨。大多数有审美的人交付不了，大多数能交付的人没审美。你两边都占。" },
+  { need: ["S", "I"], gap: 2, title: "理性共情者", desc: "社会型共情 + 研究型分析。你能同时理解人的情绪和问题的结构，适合心理、用研、组织诊断这类高判断力岗位。" },
+  { need: ["R", "A"], gap: 2, title: "手感型创造者", desc: "现实型动手 + 艺术型审美。你的创造不是空想，而是能真的做出来的东西。" },
+  { need: ["E", "C"], gap: 2, title: "可复制的增长力", desc: "企业型冲劲 + 常规型秩序。你能在扩张的同时不把盘子搞乱，这是操盘手最稀缺的素质。" },
+  { need: ["R", "S"], gap: 2, title: "动手的助人者", desc: "现实型技术 + 社会型关怀。你能用具体的技能直接改善别人的处境，医疗、康复、营养类方向天然契合。" },
+  { need: ["I", "A"], gap: 2, title: "结构化想象力", desc: "研究型逻辑 + 艺术型发散。你的创意有骨架，不是随机的灵感。" },
+  { need: ["A", "E"], gap: 2, title: "会卖的创作者", desc: "艺术型内容力 + 企业型商业感。多数创作者缺的正是你有的那一半。" },
+  { need: ["S", "E"], gap: 2, title: "温度型领导者", desc: "社会型关怀 + 企业型推动。你带团队靠的是人愿意跟，而不是靠压。" },
+  { need: ["C", "I"], gap: 2, title: "系统级严谨", desc: "常规型秩序 + 研究型深度。你能建立既规范又经得起推敲的体系。" },
+  { need: ["R", "I"], gap: 2, title: "工程型探究者", desc: "现实型实操 + 研究型原理。你不只会用，还知道为什么，能快速定位真实故障点。" },
+  { need: ["C", "S"], gap: 2, title: "可靠的服务者", desc: "常规型细致 + 社会型体贴。你交付的服务既稳定又有人情味，客户粘性高。" },
+  { need: ["R", "E"], gap: 2, title: "实操型创业者", desc: "现实型动手 + 企业型商业驱动。你不只会把东西做出来，还敢把它卖出去——这是从手艺人到品牌主理人最稀缺的一跳。" },
+  { need: ["R", "C"], gap: 2, title: "精密执行者", desc: "现实型实操 + 常规型严谨。在需要既动手又不能出错的领域（精密制造、医疗操作、航空维护），你是那种别人放心把关键环节交给的人。" },
+  { need: ["A", "S"], gap: 2, title: "疗愈型创作者", desc: "艺术型审美 + 社会型共情。你做出来的东西不只好看，还能让人感到被理解——教育产品、用户体验、疗愈内容天然契合。" }
+];
+
+function buildHidden(prof) {
+  var hits = [];
+  var COMBO_FLOOR = 55;   // 两个型都必须真实达到中上水平，才算"稀有组合"
+  RARE_COMBOS.forEach(function (rc) {
+    var i0 = prof.order.indexOf(rc.need[0]), i1 = prof.order.indexOf(rc.need[1]);
+    if (i0 < 0 || i1 < 0) return;
+    if (Math.max(i0, i1) > rc.gap) return;
+    var v0 = prof.pct["RI_" + rc.need[0]], v1 = prof.pct["RI_" + rc.need[1]];
+    if (v0 < COMBO_FLOOR || v1 < COMBO_FLOOR) return;
+    var copy = Object.assign({}, rc, { _strength: v0 + v1 });   // 两型 pct 之和越高越贴切
+    hits.push(copy);
+  });
+  // 大五型隐藏优势
+  var t = {}; prof.traits.forEach(function (x) { t[x.k] = x.pct; });
+  if (t.N5 >= 68 && t.C5 >= 60) hits.push({ title: "高压环境的稳定器", _strength: t.N5 + t.C5, desc: "情绪稳定 + 尽责双高。越是混乱紧急的场合，你的产出越可靠——这在医疗、航空、金融风控、危机公关里是稀缺资产。" });
+  if (t.O >= 70 && t.E5 <= 42) hits.push({ title: "深度工作体质", _strength: t.O + (50 - t.E5), desc: "高开放 + 低外向。你能长时间独自钻研新领域而不感到消耗，这是研究、写作、开发类工作的天然优势。" });
+  if (t.A5 <= 34 && t.O >= 55) hits.push({ title: "不怕得罪人的判断力", _strength: t.O + (50 - t.A5), desc: "低宜人 + 高开放。你敢提出 unpopular 的正确意见，适合审计、风控、投资、批评性内容这类需要独立立场的角色。" });
+  if (t.E5 >= 70 && t.A5 >= 62) hits.push({ title: "天然的信任构建者", _strength: t.E5 + t.A5, desc: "高外向 + 高宜人。陌生人在你面前会很快放下防备，这在销售、社群、客户成功、咨询里直接等于业绩。" });
+  if (t.O >= 75 && t.C5 >= 72) hits.push({ title: "能想到也能做到", _strength: t.O + t.C5, desc: "高开放 + 高尽责。多数人有想法没执行，或能执行没新意——你两边都占，从创意到落地不必假手于人。" });
+  if (t.E5 >= 62 && t.N5 >= 62) hits.push({ title: "社交型稳定器", _strength: t.E5 + t.N5, desc: "外向 + 情绪稳双高。高压人际场合（管理、销售、公关、直播）里你是定海神针，越乱越能稳住场子。" });
+  if (t.A5 >= 68 && t.N5 >= 58) hits.push({ title: "可信赖的协调者", _strength: t.A5 + t.N5, desc: "高宜人 + 情绪稳定。在冲突高发的环境里你是天然润滑剂，各方都愿意把话筒交给你。" });
+  hits.sort(function (a, b) { return (b._strength || 0) - (a._strength || 0); });
+  return hits.slice(0, 3);
+}
+
+/* 能量黑洞：低分兴趣型 + 大五硬缺口 */
+function buildDrains(prof) {
+  var drains = [];
+  prof.order.slice(3).reverse().forEach(function (t) {
+    if (drains.length < 2) drains.push({
+      type: t, name: TYPE_SHORT[t], pct: Math.round(prof.pct["RI_" + t]),
+      desc: DRAIN_DESC[t]
+    });
+  });
+  var t = {}; prof.traits.forEach(function (x) { t[x.k] = x.pct; });
+  if (t.C5 < 34) drains.push({ type: "C5", name: "长期流程执行", desc: "重复性、强规范、需要长期盯细节的工作会快速消耗你，即使你能做到也不会长久。" });
+  else if (t.E5 < 30) drains.push({ type: "E5", name: "高频陌生社交", desc: "持续的陌生拜访、公开表达、社交应酬会让你能量见底，需要有恢复窗口的工作节奏。" });
+  else if (t.N5 < 32) drains.push({ type: "N5", name: "高不确定性高压", desc: "结果高度不可控、被持续评价的环境会放大你的内耗，适合阶段性而非永久性的压力。" });
+  else if (t.A5 < 30) drains.push({ type: "A5", name: "长期情绪劳动", desc: "需要持续照顾他人情绪、压抑自己立场的岗位会让你积累隐性疲惫。" });
+  return drains.slice(0, 3);
+}
+var DRAIN_DESC = {
+  R: "纯动手、纯现场、以体力或器械操作为主的工作会让你觉得没有智力挑战。",
+  I: "不需要探究原因、只要求照做的执行型工作会让你迅速失去动力。",
+  A: "高度模板化、不允许自我表达的工作会让你感到被压缩。",
+  S: "完全独立作业、长期不与人产生真实联结的工作会让你觉得没有意义。",
+  E: "没有目标、没有反馈、无法影响结果的岗位会让你觉得在原地空转。",
+  C: "长期无序、规则随时变、细节无人负责的环境会让你非常难受。"
+};
+
+/* ==================================================================
+   对外接口
+   ================================================================== */
+g.Score = {
+  HEX: HEX, BIG5: BIG5, VALUES: VALUES,
+  TYPE_NAME: TYPE_NAME, TYPE_SHORT: TYPE_SHORT, VALUE_NAME: VALUE_NAME, BIG5_NAME: BIG5_NAME,
+  ARCHETYPE: ARCHETYPE,
+  setNorms: function (n) { NORMS = n; },
+  buildProfile: buildProfile,
+  matchOccupations: matchOccupations,
+  antiMatch: antiMatch,
+  diversify: diversify,
+  buildLabel: buildLabel,
+  buildTalents: buildTalents,
+  buildHidden: buildHidden,
+  buildDrains: buildDrains,
+  hexDist: hexDist, codeWeights: codeWeights,
+  explain: function (prof, m, idx) {
+    // 生成"为什么适合你"。要点：
+    //  1) 引用职业自身的 Holland 码，并指出用户在该码哪几个字母上强 —— 而不是千篇一律的"你的X倾向与岗位重合"
+    //  2) 句式按 idx 轮换，避免 Top10 里十张卡说同一句话
+    //  3) 当职业码与用户主导型不同频时给出诚实措辞，维护可信度
+    idx = idx || 0;
+    var occ = m.occ, p = m.parts, out = [];
+    var letters = occ.c.split("");
+    var scored = letters.map(function (L) { return { L: L, v: prof.pct["RI_" + L] }; })
+                        .sort(function (a, b) { return b.v - a.v; });
+    var a1 = scored[0], a2 = scored[1];
+    var n1 = TYPE_SHORT[a1.L], n2 = TYPE_SHORT[a2.L];
+    var T = [
+      "这个岗位的兴趣码是 {code}：你在「{n1}」上 {v1} 分，是它最需要的；「{n2}」{v2} 分则撑起它的另一半日常。",
+      "对照兴趣码 {code}，你的{n1}（{v1}）与{n2}（{v2}）恰好覆盖了它最主要的两类任务。",
+      "它的日常高度依赖 {code} 型工作方式，而你的{n1}（{v1}）和{n2}（{v2}）正落在这个区间。",
+      "兴趣码 {code} 对应的任务里，{n1}（{v1}）是你做得最不费力的部分，{n2}（{v2}）次之。"
+    ];
+    var tpl = T[idx % T.length];
+    if (a1.v < 46) {
+      out.push("坦率说，这个岗位的兴趣码 " + occ.c + " 与你的主导倾向并不完全同频（你最高的" + n1 + "为 " + Math.round(a1.v) +
+               " 分）。它上榜更多是因为工作风格与价值观契合，入行前请重点验证日常任务你是否真的喜欢。");
+    } else {
+      out.push(tpl.replace("{code}", occ.c).replace("{n1}", n1).replace("{v1}", Math.round(a1.v))
+                  .replace("{n2}", n2).replace("{v2}", Math.round(a2.v)));
+    }
+    if (p.demandFit >= 60) {
+      var req = [];
+      for (var j = 0; j < BIG5.length; j++) if (occ.d[j] === 2) req.push(BIG5_NAME[BIG5[j]]);
+      if (req.length) out.push("它最吃重的" + req.join("、") + "，恰好在你的高分区。");
+    } else if (p.demandFit < 42) {
+      out.push("注意：它对某些工作风格要求偏高，你需要有意识地补位，或选它更细分、要求更窄的方向。");
+    }
+    if (p.valueFit >= 50 && (occ.v || []).length) {
+      out.push("它还能满足你最看重的「" + occ.v.map(function (v) { return VALUE_NAME[v] || v; }).join("、") + "」。");
+    }
+    return out;
+  }
+};
+
+})(typeof window !== "undefined" ? window : global);
+
+</script>
+<script>
+/* 前端交互 + 结果渲染 v1.0 */
+(function (g) {
+"use strict";
+var S = g.Score, ALL = g.ALL_ITEMS, OCC = g.OCC_RAW, META = g.QUIZ_META;
+var SECNAME = { 1: "第一部分 · 兴趣雷达", 2: "第二部分 · 工作风格", 3: "第三部分 · 价值取舍" };
+var SECHINT = {
+  1: "凭第一直觉作答，想的是「平时的你」，不是「理想中的你」。",
+  2: "这一部分没有对错，描述的是你在工作里的自然反应。",
+  3: "两个选项都是好选择——请选那个你更难割舍的。"
+};
+var KEY = "aptitude_compass_v1";
+var idx = 0, ans = {}, done = null;
+var startTime = null, timerInt = null;
+var SEC_SIZE = {};          // 每个部分题数
+ALL.forEach(function (q) { SEC_SIZE[q.sec] = (SEC_SIZE[q.sec] || 0) + 1; });
+function partPos(q) {       // 当前题在本部分的第几题
+  var n = 0; for (var i = 0; i <= idx; i++) if (ALL[i].sec === q.sec) n++; return n;
+}
+function fmtTime(sec) {
+  sec = Math.max(0, Math.round(sec));
+  var m = Math.floor(sec / 60), s2 = sec % 60;
+  return (m < 10 ? "0" : "") + m + ":" + (s2 < 10 ? "0" : "") + s2;
+}
+function tickTimer() {
+  if (!startTime) return;
+  var el = $("timer"); if (!el) return;
+  var elapsed = (Date.now() - startTime) / 1000;
+  el.textContent = "⏱ " + fmtTime(elapsed);
+}
+function stopTimer() { if (timerInt) { clearInterval(timerInt); timerInt = null; } }
+
+function $(id) { return document.getElementById(id); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ i: idx, a: ans })); } catch (e) {} }
+function load() { try { var d = JSON.parse(localStorage.getItem(KEY) || "null"); if (d && d.a) { idx = d.i || 0; ans = d.a; } } catch (e) {} }
+
+function show(id) {
+  ["cover", "quiz", "result"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
+  g.scrollTo(0, 0);
+}
+
+function render() {
+  var q = ALL[idx];
+  $("barfill").style.width = (idx / ALL.length * 100) + "%";
+  $("secname").textContent = SECNAME[q.sec];
+  $("prog").textContent = partPos(q) + " / " + SEC_SIZE[q.sec] + " 题";
+  $("qnum").textContent = q.sec === 3 ? "情境取舍 · 第 " + (q.id.slice(1)) + " 题" : "第 " + (idx + 1) + " 题";
+  $("qtext").textContent = q.sec === 3 ? q.stem : q.t;
+  $("hint").textContent = SECHINT[q.sec];
+  $("prev").disabled = idx === 0;
+
+  var box = $("opts"); box.innerHTML = "";
+  if (q.sec === 3) {
+    box.classList.remove("opts5");
+    [["a", 1], ["b", 2]].forEach(function (p) {
+      var d = document.createElement("div");
+      d.className = "opt" + (ans[q.id] === p[1] ? " sel" : "");
+      d.innerHTML = '<span class="dot"></span><span>' + q[p[0]].t + "</span>";
+      d.onclick = function () { pick(q.id, p[1]); };
+      box.appendChild(d);
+    });
+  } else {
+    box.classList.add("opts5");
+    META.scale.forEach(function (s) {
+      var d = document.createElement("div");
+      d.className = "opt" + (ans[q.id] === s.v ? " sel" : "");
+      d.innerHTML = '<span class="lb">' + s.label + '</span><span class="dot"></span>';
+      d.onclick = function () { pick(q.id, s.v); };
+      box.appendChild(d);
+    });
+  }
+  $("next").disabled = ans[q.id] === undefined;
+  $("next").textContent = idx === ALL.length - 1 ? "查看结果" : "下一题";
+}
+
+function pick(id, v) {
+  ans[id] = v; save();
+  var nodes = $("opts").children;
+  for (var i = 0; i < nodes.length; i++) nodes[i].classList.remove("sel");
+  var q = ALL[idx];
+  var want = q.sec === 3 ? (v === 1 ? 0 : 1) : (v - 1);
+  if (nodes[want]) nodes[want].classList.add("sel");
+  $("next").disabled = false;
+  setTimeout(function () { if (Object.keys(ans).length && idx < ALL.length - 1) g.App.next(); }, 210);
+}
+
+function compute() {
+  var prof = S.buildProfile(ans, ALL);
+  var matched = S.matchOccupations(prof, OCC);
+  var top = S.diversify(matched, 10);
+  return {
+    prof: prof, matched: matched, top: top,
+    label: S.buildLabel(prof),
+    talents: S.buildTalents(prof),
+    hidden: S.buildHidden(prof),
+    drains: S.buildDrains(prof),
+    avoid: S.antiMatch(prof, OCC, matched, 10).slice(0, 3)
+  };
+}
+
+/* ---------- 雷达图 ---------- */
+function radar(prof) {
+  var cx = 150, cy = 140, R = 104, HEX = S.HEX, n = 6;
+  function pt(i, r) {
+    var a = Math.PI / 180 * (60 * i - 90);
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  }
+  var grid = "";
+  [0.25, 0.5, 0.75, 1].forEach(function (f) {
+    var p = HEX.map(function (_, i) { return pt(i, R * f).map(function (v) { return v.toFixed(1); }).join(","); });
+    grid += '<polygon points="' + p.join(" ") + '" fill="none" stroke="rgba(255,255,255,' + (f === 1 ? .16 : .075) + ')" stroke-width="1"/>';
+  });
+  var spokes = "", labels = "";
+  HEX.forEach(function (t, i) {
+    var e = pt(i, R); spokes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + e[0].toFixed(1) + '" y2="' + e[1].toFixed(1) + '" stroke="rgba(255,255,255,.075)"/>';
+    var l = pt(i, R + 24);
+    labels += '<text x="' + l[0].toFixed(1) + '" y="' + (l[1] + 4).toFixed(1) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="' +
+      (i < 3 ? "#8B7BA8" : "#9C92AE") + '">' + t + "</text>";
+  });
+  var poly = HEX.map(function (t, i) {
+    var v = Math.max(prof.pct["RI_" + t], 3) / 100;
+    return pt(i, R * v).map(function (x) { return x.toFixed(1); }).join(",");
+  }).join(" ");
+  var dots = HEX.map(function (t, i) {
+    var v = Math.max(prof.pct["RI_" + t], 3) / 100, p = pt(i, R * v);
+    return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.4" fill="#A698B8"/>';
+  }).join("");
+  return '<svg viewBox="0 0 300 285" role="img" aria-label="RIASEC 六型兴趣雷达图">' +
+    '<defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0%" stop-color="#8B7BA8" stop-opacity=".55"/><stop offset="100%" stop-color="#A698B8" stop-opacity=".28"/>' +
+    "</linearGradient></defs>" + grid + spokes +
+    '<polygon points="' + poly + '" fill="url(#rg)" stroke="#8B7BA8" stroke-width="2" stroke-linejoin="round"/>' +
+    dots + labels + "</svg>";
+}
+
+var TREND = { up: ["上升趋势", "up"], flat: ["需求平稳", ""], down: ["需求收缩", "dn"] };
+var AIRISK = { low: "AI 替代风险低", mid: "AI 部分替代", high: "AI 冲击较大" };
+
+function bar(label, v, lo) {
+  return '<div class="brow"><div class="bt"><span>' + label + "</span><b>" + Math.round(v) + "</b></div>" +
+    '<div class="btr' + (lo ? " lo" : "") + '"><i data-w="' + Math.max(2, Math.min(100, v)) + '"></i></div></div>';
+}
+
+/* ---------- 结果渲染 ---------- */
+function renderResult(r) {
+  var p = r.prof, L = r.label;
+  var h = "";
+
+  // 头部
+  h += '<div class="rhead"><div class="rcode">' + p.code.split("").map(function (c) { return "<b>" + c + "</b>"; }).join("") + "</div>";
+  h += '<h2 class="rlabel">' + L.full + "</h2>";
+  h += '<div class="ren">' + L.en + " · " + p.code + "</div>";
+  h += '<p class="rline">' + L.line + "</p>";
+  h += '<div class="rtags"><i>画像区分度 · ' + p.diffLabel + "</i><i>类型内聚 · " + p.consistencyLabel + "</i><i>作答 " + p.answered + " 题</i></div></div>";
+
+  // 画像平坦时的专门提示
+  if (p.flat) {
+    h += '<div class="card" style="border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.07)">' +
+      "<h3>⚖️ 你的画像较为均衡</h3><p style='font-size:13px;color:var(--sub);margin:8px 0 0;line-height:1.75'>" +
+      "六个兴趣维度的差距不大（极差仅 " + Math.round(p.spread) + " 分），说明你对多种工作都能适应，没有明显的排斥区。" +
+      "这本身是优势——你的选择空间比别人大。下方的匹配分因此被<b>保守压缩</b>，请以「方向参考」而非「唯一答案」来看待；" +
+      "建议重点关注<b>价值观排序</b>和<b>工作风格</b>两节，它们对你的区分力更强。</p></div>";
+  }
+
+  // 雷达
+  h += '<div class="card"><h3>兴趣雷达 <span class="n">RIASEC</span></h3>' +
+    '<p class="cap">六个维度的相对强度，决定你的职业方向感来自哪里</p>' +
+    '<div class="radar">' + radar(p) + "</div><div class=\"rlegend\">";
+  p.order.forEach(function (t, i) {
+    var v = Math.round(p.pct["RI_" + t]);
+    h += '<div class="rrow' + (i === 0 ? " top1" : "") + '"><span class="rlet">' + t + '</span>' +
+      '<span class="rname">' + S.TYPE_NAME[t].split(" ")[0] + '</span>' +
+      '<div class="rbar"><i data-w="' + v + '"></i></div><b>' + v + "</b></div>";
+  });
+  h += "</div></div>";
+
+  // 天赋三角
+  h += '<div class="card"><h3>天赋三角 <span class="n">CORE</span></h3><p class="cap">你已经具备、但可能还没用在最对的地方的三项能力</p>';
+  r.talents.forEach(function (t) {
+    h += '<div class="tal"><div class="rk">' + t.rank + '</div><div class="bd"><b>' + t.name +
+      '<span class="sc">' + t.pct + " 分" + (t.solid ? "" : " · 相对靠前") + "</span></b><p>" + t.desc + "</p></div></div>";
+  });
+  h += "</div>";
+
+  // 隐藏优势
+  if (r.hidden.length) {
+    h += '<div class="card"><h3>隐藏优势 <span class="n">RARE</span></h3><p class="cap">这些组合在人群里不多见，也正是你最难被替代的部分</p>';
+    r.hidden.forEach(function (x) { h += '<div class="hid"><b>✦ ' + x.title + "</b><p>" + x.desc + "</p></div>"; });
+    h += "</div>";
+  }
+
+  // 工作风格
+  h += '<div class="card"><h3>工作风格 <span class="n">BIG FIVE</span></h3><p class="cap">决定你在什么环境里能持续产出，而不是能不能做</p><div class="bars">';
+  p.traits.forEach(function (t) { h += bar(t.name, t.pct, t.pct < 40); });
+  h += "</div></div>";
+
+  // 价值观
+  h += '<div class="card"><h3>价值排序 <span class="n">WHY</span></h3><p class="cap">当薪水相同时，真正让你留下或离开的原因</p><div class="bars">';
+  p.valRank.forEach(function (v, i) {
+    h += bar((i + 1) + ". " + S.VALUE_NAME[v.v], v.n / 9 * 100, v.n === 0);
+  });
+  h += "</div><p class='note'>强迫取舍题共 9 题，每个价值锚最多可被选中 3 次。分数 = 你实际选择它的次数占比。</p></div>";
+
+  // 能量黑洞
+  h += '<div class="card"><h3>能量黑洞 <span class="n">DRAIN</span></h3><p class="cap">不是「你做不好」，而是「做完会很累」——选职业时请主动避开</p>';
+  r.drains.forEach(function (d) {
+    h += '<div class="avoid"><div class="x">▾</div><div><b>' + d.name + "</b><p>" + d.desc + "</p></div></div>";
+  });
+  h += "</div>";
+
+  // 职业匹配榜
+  h += '<div class="card"><h3>职业匹配榜 <span class="n">TOP 10</span></h3>' +
+    '<p class="cap">从 88 个职业中筛出，已按大类和 Holland 码去重，分数为相对全库的匹配度</p>';
+  r.top.forEach(function (m, i) {
+    var o = m.occ, tr = TREND[o.t] || TREND.flat;
+    h += '<div class="job"><div class="jtop"><h4>' + (i + 1) + ". " + o.n + '<span class="g">' + o.g + " · " + o.o + "</span></h4>" +
+      '<div class="fitv"><b>' + m.fit + '</b><span>匹配</span></div></div>';
+    h += '<p class="jwhy">' + S.explain(p, m, i).join(" ") + "</p>";
+    h += '<div class="jmeta"><i>💰 ' + o.p + '</i><i class="' + tr[1] + '">' + (o.t === "up" ? "↑ " : o.t === "down" ? "↓ " : "→ ") + tr[0] + "</i>" +
+      '<i class="ai">🤖 ' + AIRISK[o.a] + "</i><i>🔑 " + o.c + "</i></div>";
+    h += '<div class="jpath"><b>入行门槛：</b>' + o.b + "<br><b>路径：</b>" + o.h + "</div></div>";
+  });
+  h += "</div>";
+
+  // 避坑
+  h += '<div class="card"><h3>建议谨慎 <span class="n">CAUTION</span></h3><p class="cap">这些方向与你的主导倾向在环形上距离最远，硬做需要长期消耗意志</p>';
+  r.avoid.forEach(function (a) {
+    h += '<div class="avoid"><div class="x">✕</div><div><b>' + a.occ.n + '<span style="font-size:11px;color:var(--dim);font-weight:400"> · 匹配 ' + a.fit + "</span></b>" +
+      "<p>" + a.occ.o + "</p></div></div>";
+  });
+  h += "</div>";
+
+  // 30天行动
+  var t1 = r.top[0], t2 = r.top[1];
+  h += '<div class="card"><h3>接下来 30 天 <span class="n">ACTION</span></h3><p class="cap">天赋不验证就只是猜测，这四步用来低成本试错</p>';
+  h += '<div class="step"><div class="d">Day 1-7</div><p>找 3 个正在做「' + (t1 ? t1.occ.n : "目标职业") + '」的人聊 30 分钟，只问一件事：<b>你上周实际花最多时间的三件事是什么</b>。真实日常和你的想象差距越大，越要早点知道。</p></div>';
+  h += '<div class="step"><div class="d">Day 8-14</div><p>做一个最小的真实产出，不求完美：一份分析、一个原型、一篇长文、一次直播。' + (t2 ? "同时给「" + t2.occ.n + "」也做一个，用来对比哪个让你更想继续。" : "") + "</p></div>";
+  h += '<div class="step"><div class="d">Day 15-21</div><p>把它发出去，拿到至少 10 个陌生人的反馈。你的' + S.TYPE_SHORT[p.order[0]] + "优势能不能被别人感知到，这一步才知道。</p></div>";
+  h += '<div class="step"><div class="d">Day 22-30</div><p>回看能量记录：哪件事做完你是兴奋的，哪件事做完你是被抽干的。<b>这比任何测试分数都更接近真相。</b>然后决定是否投入 3-6 个月系统补课。</p></div>';
+  h += "</div>";
+
+  // 导出 / 邮箱
+  h += '<div class="card noprint"><h3>保存你的结果</h3><p class="cap">截图发给自己，或留下邮箱获取完整版 PDF（含 88 职业全量匹配表）</p>';
+  h += '<div class="mailrow"><input id="email" type="email" inputmode="email" placeholder="your@email.com" autocomplete="email">' +
+    '<button class="btn" onclick="App.sendPdf()">发送 PDF</button></div>';
+  h += '<div class="msg" id="mailmsg"></div>';
+  h += '<div class="actions"><button class="btn ghost" onclick="App.printPdf()">下载 / 打印本页</button>' +
+    '<button class="btn ghost" onclick="App.restart()">重新测试</button></div>';
+  h += '<div class="sshot">📱 <b>截图建议</b>：本页为竖版长图排版，直接从顶部「' + L.full + '」开始向下截屏即可，无需二次裁剪。</div>';
+  h += '<p class="note">邮箱仅用于发送本次报告，不会用于任何其他用途，也不会分享给第三方。发送后可随时回复退订并请求删除。</p>';
+  h += "</div>";
+
+  // 页脚：版权与许可声明（保护自有资产 + 履行 CC BY 署名义务）
+  h += '<div class="foot">';
+  h += '<b style="color:var(--sub)">© ' + new Date().getFullYear() + ' 职业天赋罗盘 · 保留所有权利</b><br>';
+  h += '报告文本、职业库、计分模型与版式均为原创，未经授权不得复制、转载或用于商业再分发。<br>';
+  h += '职业兴趣编码参照 O*NET® 数据库：U.S. Department of Labor, Employment and Training Administration (USDOL/ETA), ';
+  h += 'used under the <a href="https://creativecommons.org/licenses/by/4.0/" style="color:var(--acc)">CC BY 4.0</a> license; ';
+  h += 'O*NET® is a trademark of USDOL/ETA. 编码已本土化改编。<br>';
+  h += '大五构念参照 IPIP（ipip.ori.org，公有领域）。未使用 MBTI® / Myers-Briggs® / 16Personalities 之内容或商标。<br>';
+  h += '薪资与趋势为一线城市估算区间，仅供方向参考；本结果不构成心理诊断、医疗或投资建议。<br>';
+  h += '版本 v' + META.version + '</div>';
+
+
+  $("result").innerHTML = h;
+  show("result");
+  setTimeout(function () {
+    var bs = document.querySelectorAll(".btr i, .rbar i");
+    for (var i = 0; i < bs.length; i++) bs[i].style.width = bs[i].getAttribute("data-w") + "%";
+  }, 80);
+}
+
+/* ---------- PDF / 邮箱 ---------- */
+var ENDPOINT = (g.__CONFIG && g.__CONFIG.emailEndpoint) || null;   // 部署时配置，见 config.js
+
+function showTransition(fromSec, toSec, cb) {
+  var o = $("secov");
+  var dots = "";
+  for (var i = 1; i <= 3; i++) dots += '<i class="' + (i === toSec ? "on" : "") + '"></i>';
+  o.innerHTML = '<div><div class="dots">' + dots + '</div>' +
+    '<div class="ok">第 ' + fromSec + ' 部分已完成 ✓</div>' +
+    '<h2>进入第 ' + toSec + ' 部分</h2>' +
+    '<p>' + (SECNAME[toSec] || "") + "。" + (SECHINT[toSec] || "") + "</p>" +
+    '<span class="nb">开始</span></div>';
+  o.style.display = "flex";
+  function close() { o.style.display = "none"; o.onclick = null; clearTimeout(t); cb(); }
+  o.onclick = close; var t = setTimeout(close, 2600);
+}
+g.App = {
+  start: function () {
+    load(); if (!ALL[idx]) idx = 0;
+    if (!startTime) startTime = Date.now();
+    if (!timerInt) timerInt = setInterval(tickTimer, 1000);
+    show("quiz"); render(); tickTimer();
+  },
+  prev: function () { if (idx > 0) { idx--; save(); render(); } },
+  next: function () {
+    if (ans[ALL[idx].id] === undefined) return;
+    if (idx < ALL.length - 1) {
+      var cur = ALL[idx], nxt = ALL[idx + 1];
+      if (nxt.sec !== cur.sec) {
+        // 进入新分段 → 先显示过渡遮罩，再前进
+        showTransition(cur.sec, nxt.sec, function () { idx++; save(); render(); });
+        return;
+      }
+      idx++; save(); render();
+    } else {
+      var miss = ALL.filter(function (q) { return ans[q.id] === undefined; }).length;
+      if (miss) { alert("还有 " + miss + " 题未作答"); return; }
+      $("barfill").style.width = "100%";
+      done = compute();
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      stopTimer(); renderResult(done);
+      if (g.__CONFIG && g.__CONFIG.onComplete) { try { g.__CONFIG.onComplete(done); } catch (e) {} }
+    }
+  },
+  restart: function () {
+    stopTimer(); startTime = null; ans = {}; idx = 0; done = null;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    show("cover");
+  },
+  printPdf: function () { g.print(); },
+  _renderResult: renderResult,
+  _compute: compute,
+  sendPdf: function () {
+    var el = $("email"), msg = $("mailmsg"), v = (el.value || "").trim();
+    msg.className = "msg";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { msg.className = "msg err"; msg.textContent = "请输入有效的邮箱地址"; return; }
+    if (!ENDPOINT) {
+      msg.className = "msg err";
+      msg.textContent = "邮件服务尚未配置（缺少 config.js）。可先用「下载 / 打印本页」保存结果。";
+      return;
+    }
+    msg.textContent = "正在发送…";
+    var payload = {
+      email: v, code: done.prof.code, label: done.label.full,
+      version: META.version, ts: Date.now(),
+      profile: done.prof.pct, values: done.prof.values,
+      top: done.top.map(function (m) { return { n: m.occ.n, fit: m.fit }; })
+    };
+    fetch(ENDPOINT, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      msg.className = "msg ok"; msg.textContent = "✓ 已发送，请查收（含垃圾邮件箱）";
+      el.value = ""; el.disabled = true;
+    }).catch(function (e) {
+      msg.className = "msg err"; msg.textContent = "发送失败，请稍后重试或改用「下载 / 打印本页」。";
+    });
+  }
+};
+
+// 断点续答：刷新后回到上次位置
+g.addEventListener("beforeunload", function (e) {
+  if (g.document.getElementById("quiz").classList.contains("on")) { e.preventDefault(); e.returnValue = ""; }
+});
+})(window);
+
+</script>
+</body>
+</html>
