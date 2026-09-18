@@ -1,0 +1,34 @@
+MIT License
+
+Copyright (c) 2026 职业天赋罗盘 (Career Aptitude Compass)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+────────────────────────────────────────────────────────────────────────
+NOTE ON SCOPE / 适用范围说明
+
+The MIT license above applies to the SOURCE CODE of this project, i.e.:
+  engine/*.js, tools/*, build.py, deploy.sh, edge-functions/*, index.html (结构/样式)
+
+It does NOT apply to the CONTENT of this project, which is licensed
+separately and more restrictively — see LICENSE-CONTENT.md:
+  data/questions.js, data/occupations.js, data/actions.js
+
+以上 MIT 协议仅适用于本项目的「源代码」。
+「内容资产」（题库、职业库、行动清单）适用另一份更严格的协议，见 LICENSE-CONTENT.md。

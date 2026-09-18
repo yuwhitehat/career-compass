@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>职业天赋罗盘 · 找到你被低估的那条路</title>
+<meta name="description" content="62题·15-20分钟，基于霍兰德RIASEC职业兴趣模型+大五人格+职业价值观，从88个真实职业中定位你的天赋方向。">
+<style>
+:root{
+  /* 莫兰迪冷调：雾蓝 / 灰绿 / 燕麦 / 藕粉，低饱和、专业但不冷硬 */
+  --bg:#E5E1EC; --card:#F0EDF6; --line:rgba(56,51,68,.10);
+  --txt:#383344; --sub:#6E6580; --dim:#9C92AE;
+  --acc:#8B7BA8; --acc2:#A698B8; --gold:#B89968; --ok:#7E9B7E; --warn:#B58579;
+  --grad:linear-gradient(135deg,#8B7BA8 0%,#A698B8 55%,#B89968 130%);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.65; overflow-x:hidden; min-height:100vh;
+  background-image:radial-gradient(ellipse 80% 50% at 50% -10%,rgba(139,123,168,.18),transparent),
+                   radial-gradient(ellipse 60% 40% at 90% 110%,rgba(184,153,104,.12),transparent);
+  background-attachment:fixed;
+}
+.wrap{max-width:520px;margin:0 auto;padding:0 20px}
+.screen{display:none;animation:fade .4s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- 封面 ---------- */
+#cover{padding:56px 0 40px;text-align:center}
+.badge{display:inline-block;font-size:11px;letter-spacing:.18em;color:var(--acc);
+  border:1px solid rgba(139,123,168,.4);border-radius:99px;padding:5px 14px;margin-bottom:26px;
+  background:rgba(139,123,168,.08)}
+h1{font-size:34px;line-height:1.25;margin:0 0 14px;font-weight:800;letter-spacing:-.5px}
+h1 .g{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--sub);font-size:15px;margin:0 auto 34px;max-width:340px}
+.meta{display:flex;gap:10px;justify-content:center;margin-bottom:34px;flex-wrap:wrap}
+.meta span{font-size:12px;color:var(--dim);background:var(--card);border:1px solid var(--line);
+  border-radius:8px;padding:6px 11px}
+.btn{display:block;width:100%;border:0;border-radius:15px;padding:17px;font-size:16px;font-weight:700;
+  color:#2A2435;background:var(--grad);cursor:pointer;letter-spacing:.5px;
+  box-shadow:0 10px 34px -10px rgba(139,123,168,.75);transition:transform .15s}
+.btn:active{transform:scale(.975)}
+.btn.ghost{background:transparent;color:var(--acc);border:1px solid rgba(139,123,168,.4);box-shadow:none;font-weight:600}
+.trust{margin-top:26px;font-size:12px;color:var(--dim);line-height:1.9}
+.trust b{color:var(--sub);font-weight:600}
+.creds{margin-top:30px;padding:16px;border:1px solid var(--line);border-radius:14px;
+  background:var(--card);text-align:left;font-size:11.5px;color:var(--dim);line-height:1.85}
+.creds b{color:var(--sub)}
+
+/* ---------- 答题 ---------- */
+#quiz{padding:18px 0 40px}
+.bar{height:7px;background:rgba(56,51,68,.10);border-radius:99px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .32s cubic-bezier(.4,0,.2,1)}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dim);margin-bottom:30px}
+.sec{color:var(--acc);font-weight:600}
+.qnum{font-size:12px;color:var(--dim);margin-bottom:12px;font-variant-numeric:tabular-nums}
+.qtext{font-size:21px;font-weight:650;line-height:1.55;margin-bottom:32px;letter-spacing:-.2px}
+.opts{display:flex;flex-direction:column;gap:11px}
+.opt{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px 18px;
+  cursor:pointer;font-size:15.5px;line-height:1.55;transition:all .18s;display:flex;gap:13px;align-items:flex-start}
+.opt:active{transform:scale(.985)}
+.opt .dot{flex:0 0 19px;height:19px;border-radius:50%;border:1.6px solid rgba(255,255,255,.28);margin-top:2px;transition:.18s}
+.opt.sel{border-color:var(--acc);background:rgba(139,123,168,.14)}
+.opt.sel .dot{border-color:var(--acc);background:var(--acc);box-shadow:inset 0 0 0 3.5px #2A2435}
+.opts5{gap:9px}
+.opts5 .opt{padding:13px 16px;font-size:15px;justify-content:space-between;align-items:center}
+.opts5 .opt .lb{flex:1}
+.hint{margin-top:22px;font-size:12px;color:var(--dim);text-align:center;line-height:1.7}
+.nav{display:flex;gap:10px;margin-top:26px}
+.nav .btn{padding:14px;font-size:15px}
+.nav .btn.sm{flex:0 0 84px;background:transparent;color:var(--sub);border:1px solid var(--line);box-shadow:none;font-weight:600}
+.nav .btn[disabled]{opacity:.32;pointer-events:none}
+
+/* ---------- 结果 ---------- */
+#result{padding:0 0 50px}
+.rhead{padding:44px 0 30px;text-align:center;position:relative}
+.rcode{display:inline-flex;gap:5px;margin-bottom:18px}
+.rcode b{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:800;background:var(--grad);color:#2A2435}
+.rlabel{font-size:31px;font-weight:800;letter-spacing:-.5px;margin:0 0 5px}
+.ren{font-size:12px;letter-spacing:.22em;color:var(--acc);text-transform:uppercase;margin-bottom:16px}
+.rline{font-size:15px;color:var(--sub);max-width:330px;margin:0 auto}
+.rtags{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.rtags i{font-style:normal;font-size:11px;color:var(--dim);border:1px solid var(--line);
+  border-radius:99px;padding:4px 11px;background:var(--card)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 20px;margin-top:16px}
+.card h3{margin:0 0 4px;font-size:17px;font-weight:750;display:flex;align-items:center;gap:8px}
+.card h3 .n{font-size:10px;color:var(--acc);border:1px solid rgba(139,123,168,.35);border-radius:5px;
+  padding:1px 6px;font-weight:700;letter-spacing:.06em}
+.card .cap{font-size:12px;color:var(--dim);margin:0 0 18px}
+/* 雷达图 */
+.radar{display:flex;justify-content:center;margin:6px 0 4px}
+.radar svg{width:100%;max-width:300px;height:auto;overflow:visible}
+.rlegend{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px;margin-top:14px}
+.rlegend div{font-size:11.5px;color:var(--sub);display:flex;justify-content:space-between;gap:6px}
+.rlegend b{color:var(--txt);font-variant-numeric:tabular-nums;font-weight:700}
+/* 条形 */
+.bars{display:flex;flex-direction:column;gap:13px}
+.brow .bt{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
+.brow .bt span{color:var(--sub)} .brow .bt b{color:var(--txt);font-variant-numeric:tabular-nums}
+.btr{height:6px;border-radius:99px;background:rgba(56,51,68,.10);overflow:hidden}
+.btr i{display:block;height:100%;border-radius:99px;background:var(--grad);width:0;transition:width .9s cubic-bezier(.3,0,.2,1)}
+.btr.lo i{background:linear-gradient(90deg,#9CA399,#B8BEB0)}
+/* 天赋 */
+.tal{display:flex;gap:13px;padding:14px 0;border-bottom:1px solid rgba(56,51,68,.08)}
+.tal:last-child{border:0;padding-bottom:0}
+.tal .rk{flex:0 0 26px;height:26px;border-radius:8px;background:rgba(139,123,168,.16);
+  border:1px solid rgba(139,123,168,.3);color:var(--acc);font-size:12px;font-weight:800;
+  display:flex;align-items:center;justify-content:center}
+.tal .bd b{display:block;font-size:14.5px;margin-bottom:3px}
+.tal .bd p{margin:0;font-size:13px;color:var(--sub);line-height:1.65}
+.tal .bd .sc{font-size:11px;color:var(--dim);margin-left:7px;font-weight:400}
+/* 隐藏优势 */
+.hid{padding:14px 15px;border-radius:13px;background:linear-gradient(135deg,rgba(184,153,104,.11),rgba(166,152,184,.07));
+  border:1px solid rgba(184,153,104,.24);margin-bottom:10px}
+.hid:last-child{margin:0}
+.hid b{font-size:14.5px;color:var(--gold);display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.hid p{margin:0;font-size:13px;color:var(--sub);line-height:1.68}
+/* 职业卡 */
+.job{border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:11px;background:rgba(255,255,255,.03)}
+.job:last-child{margin-bottom:0}
+.jtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:9px}
+.jtop h4{margin:0;font-size:15.5px;font-weight:700;line-height:1.4}
+.jtop .g{font-size:11px;color:var(--dim);font-weight:400;display:block;margin-top:2px}
+.fitv{flex:0 0 auto;text-align:center}
+.fitv b{font-size:21px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.fitv span{display:block;font-size:9px;color:var(--dim);letter-spacing:.08em;margin-top:2px}
+.jwhy{font-size:12.5px;color:var(--sub);line-height:1.7;margin:0 0 11px;padding-left:10px;border-left:2px solid rgba(139,123,168,.4)}
+.jmeta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+.jmeta i{font-style:normal;font-size:10.5px;padding:3px 8px;border-radius:6px;background:rgba(56,51,68,.07);color:var(--sub)}
+.jmeta i.up{color:var(--ok);background:rgba(126,155,126,.12)}
+.jmeta i.dn{color:var(--warn);background:rgba(181,133,121,.12)}
+.jmeta i.ai{color:var(--gold);background:rgba(184,153,104,.1)}
+.jpath{font-size:12px;color:var(--dim);line-height:1.7;border-top:1px dashed rgba(255,255,255,.1);padding-top:10px}
+.jpath b{color:var(--sub);font-weight:600}
+/* 避坑 */
+.avoid{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid rgba(56,51,68,.08);font-size:13px}
+.avoid:last-child{border:0}
+.avoid .x{color:var(--warn);flex:0 0 auto;font-weight:800}
+.avoid b{color:var(--txt);display:block;font-size:13.5px;margin-bottom:2px}
+.avoid p{margin:0;color:var(--dim);font-size:12px;line-height:1.6}
+/* 行动 */
+.step{display:flex;gap:13px;padding:11px 0;font-size:13.5px}
+.step .d{flex:0 0 auto;width:52px;font-size:11px;color:var(--acc);font-weight:700;padding-top:2px}
+.step p{margin:0;color:var(--sub);line-height:1.65}
+/* 邮箱 / CTA */
+.mailrow{display:flex;gap:9px;margin-top:14px}
+.mailrow input{flex:1;min-width:0;background:rgba(56,51,68,.06);border:1px solid var(--line);border-radius:12px;
+  padding:14px 15px;color:var(--txt);font-size:14px;font-family:inherit;outline:none}
+.mailrow input:focus{border-color:var(--acc)}
+.mailrow .btn{width:auto;flex:0 0 auto;padding:14px 20px;font-size:14px}
+.msg{font-size:12.5px;margin-top:11px;min-height:18px}
+.msg.ok{color:var(--ok)} .msg.err{color:var(--warn)}
+.note{font-size:11px;color:var(--dim);line-height:1.75;margin-top:12px}
+.foot{text-align:center;margin-top:30px;padding-top:24px;border-top:1px solid var(--line);
+  font-size:11px;color:var(--dim);line-height:1.9}
+.actions{display:flex;gap:10px;margin-top:24px}
+.sshot{margin-top:20px;padding:14px;border:1px dashed rgba(139,123,168,.35);border-radius:14px;
+  background:rgba(139,123,168,.05);font-size:12px;color:var(--sub);text-align:center;line-height:1.75}
+@media print{
+  body{background:#fff;color:#000}
+  .noprint{display:none!important}
+  .card,.job,.hid{break-inside:avoid;border-color:#ddd;background:#fff}
+  .rlabel,.jtop h4,.tal .bd b{color:#000}
+  .rline,.card .cap,.tal .bd p,.hid p,.jwhy,.avoid p,.step p{color:#333}
+}
+
+/* 计时器 */
+.timer{font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
+/* 分段过渡遮罩 */
+.secov{position:fixed;inset:0;z-index:50;background:rgba(231,226,217,.96);
+  backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;
+  padding:0 30px;text-align:center;animation:fade .35s ease}
+.secov .ok{font-size:13px;letter-spacing:.16em;color:var(--acc);margin-bottom:14px}
+.secov h2{font-size:24px;font-weight:800;margin:0 0 10px;color:var(--txt)}
+.secov p{font-size:14px;color:var(--sub);margin:0 auto 26px;max-width:300px;line-height:1.7}
+.secov .nb{display:inline-block;padding:13px 30px;border-radius:13px;background:var(--grad);
+  color:#2A2435;font-size:14.5px;font-weight:700;border:0;font-family:inherit;cursor:pointer;
+  box-shadow:0 8px 28px -8px rgba(139,123,168,.5);transition:transform .15s}
+.secov .nb:active{transform:scale(.97)}
+.secov .dots{display:flex;gap:6px;justify-content:center;margin-bottom:22px}
+.secov .dots i{width:8px;height:8px;border-radius:50%;background:rgba(56,51,68,.18)}
+.secov .dots i.on{background:var(--acc);width:22px;border-radius:99px}
+/* 雷达图例：字母徽标 + 中文名 + 进度条 */
+.rlegend{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.rrow{display:flex;align-items:center;gap:11px}
+.rlet{flex:0 0 26px;height:26px;border-radius:8px;background:rgba(139,123,168,.16);
+  border:1px solid rgba(139,123,168,.3);color:var(--acc);font-size:13px;font-weight:800;
+  display:flex;align-items:center;justify-content:center}
+.rrow.top1 .rlet{background:var(--grad);color:#2A2435;border-color:transparent}
+.rname{flex:0 0 64px;font-size:12.5px;color:var(--sub)}
+.rbar{flex:1;height:7px;border-radius:99px;background:rgba(56,51,68,.10);overflow:hidden}
+.rbar i{display:block;height:100%;border-radius:99px;background:var(--grad);width:0;transition:width .9s cubic-bezier(.3,0,.2,1)}
+.rrow b{flex:0 0 34px;text-align:right;font-size:13px;color:var(--txt);font-variant-numeric:tabular-nums;font-weight:700}
+
+
+/* 兑换码闸门 */
+.secov .gate{max-width:340px}
+.secov h2{font-size:23px}
+.codeinput{width:100%;box-sizing:border-box;margin-top:6px;padding:15px 18px;border-radius:13px;
+  border:1.5px solid rgba(139,123,168,.35);background:#FBFAF7;color:var(--txt);
+  font-size:19px;font-weight:700;letter-spacing:.14em;text-align:center;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;outline:none;transition:border-color .18s}
+.codeinput:focus{border-color:var(--acc)}
+.codeinput::placeholder{color:rgba(56,51,68,.28);letter-spacing:.1em;font-weight:600}
+.codemsg{min-height:20px;font-size:12.5px;margin-top:10px;line-height:1.5}
+.codemsg.err{color:var(--warn)}
+.codenote{font-size:11px;color:var(--dim);margin-top:14px;line-height:1.7}
+/* 结果页溯源水印 */
+.wm{margin-top:14px;font-size:10.5px;color:rgba(56,51,68,.34);letter-spacing:.04em}
+</style>
+</head>
+<body>
+
+<!-- ============ 封面 ============ -->
+<div class="wrap"><div class="screen on" id="cover">
+  <div class="badge">PROFESSIONAL APTITUDE COMPASS</div>
+  <h1>找到你<span class="g">被低估</span><br>的那条路</h1>
+  <p class="lead">不是告诉你"你适合什么"，而是告诉你"你已经擅长什么，只是还没用在对的地方"。</p>
+  <div class="meta"><span>62 题</span><span>15–20 分钟</span><span>88 个真实职业库</span><span>即时出结果</span></div>
+  <button class="btn" onclick="App.start()">开始测试</button>
+  <div class="trust">
+    结果包含 <b>天赋三角 · 隐藏优势 · 能量黑洞 · 职业匹配榜 · 入行路径 · 30天行动清单</b><br>
+    可截图保存，也可填邮箱获取完整版 PDF
+  </div>
+  <div class="creds">
+    <b>理论与数据依据</b><br>
+    · 霍兰德 RIASEC 职业兴趣模型（六边形环形结构）<br>
+    · 职业兴趣编码参照 O*NET® 数据库：U.S. Department of Labor, Employment and Training
+      Administration (USDOL/ETA). Used under the
+      <a href="https://creativecommons.org/licenses/by/4.0/" style="color:var(--acc)">CC BY 4.0</a> license.
+      O*NET® 是 USDOL/ETA 的商标；本项目仅引用其编码体系并已做本土化改编，与 USDOL/ETA 无关。<br>
+    · 大五人格题项参照 <a href="https://ipip.ori.org/" style="color:var(--acc)">IPIP</a>（公有领域）之构念结构，
+      全部 62 题为原创中文表述，未复制任何受版权保护之原文题项<br>
+    · 未使用 MBTI® / Myers-Briggs® / 16Personalities 之题项、类型名称或商标<br>
+    <span style="opacity:.7">本测试为职业探索工具，不构成心理诊断或医疗建议。薪资与趋势为估算区间，仅供方向参考。</span>
+  </div>
+</div>
+</div></div>
+
+<!-- ============ 答题 ============ -->
+<div class="wrap"><div class="screen" id="quiz">
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="top"><span class="sec" id="secname"></span><span class="timer" id="timer">⏱ 00:00</span><span id="prog"></span></div>
+  <div class="qnum" id="qnum"></div>
+  <div class="qtext" id="qtext"></div>
+  <div class="opts" id="opts"></div>
+  <div class="hint" id="hint"></div>
+  <div class="nav">
+    <button class="btn sm" id="prev" onclick="App.prev()">上一题</button>
+    <button class="btn" id="next" onclick="App.next()" disabled>下一题</button>
+  </div>
+</div></div>
+
+<!-- ============ 结果 ============ -->
+<div class="wrap"><div class="screen" id="result"></div></div>
+
+<div class="secov" id="secov" style="display:none"></div>
+
+<script src="data/questions.js"></script>
+<script src="data/occupations.js"></script>
+<script src="engine/score.js"></script>
+<script>window.__TESTCODES__=["YC-AAA111"];</script>
+<script src="config.js"></script>
+<script src="engine/codes.js"></script>
+<script src="engine/ui.js"></script>
+<script>
+window.addEventListener('load',function(){
+ window.__CONFIG.codes={list:window.__TESTCODES__,prefix:"YC"};
+ setTimeout(function(){
+  try{
+   document.querySelector('#cover .btn').click();
+   document.getElementById('codeinput').value='YC-AAA111';
+   document.getElementById('codego').click();
+   var guard=0;
+   while(!document.getElementById('result').classList.contains('on') && guard++<400){
+     var ov=document.getElementById('secov');
+     if(ov && getComputedStyle(ov).display==='flex'){var b=document.getElementById('secgo');if(b){b.click();}continue;}
+     var os=document.querySelectorAll('#opts .opt'); if(os.length) os[os.length-1].click();
+     var n=document.getElementById('next'); if(n && !n.disabled) n.click();
+   }
+   var pre=document.createElement('pre'); pre.id='payloadout';
+   pre.textContent=JSON.stringify(App._buildPayload());
+   document.body.appendChild(pre);
+   document.title='READY';
+  }catch(e){ document.title='ERR '+e.message; }
+ },150);
+});
+</script></body>
+</html>
