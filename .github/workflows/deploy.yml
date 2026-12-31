@@ -58,9 +58,8 @@ jobs:
             echo "跳过部署：未注入码池，避免把「开放模式」（免输码）产物发到生产"
             exit 0
           fi
-          # 部署到 EdgeOne 项目 career-compass（首次运行自动创建新项目）
-          # 注意：EdgeOne 项目名只允许【小写字母/数字/中横线】，不能用大写
+          # 部署到 EdgeOne 新项目 career-compass-2（首次运行自动创建，区域 = 全球可用区·含中国大陆）
+          # 注意：EdgeOne 项目名只允许【小写字母/数字/中横线】；-n 与已有项目同名会部署进该项目
           # -a 加速区域：global = 全球可用区·含中国大陆（绑自定义域名需 ICP 备案）
           #              overseas = 全球可用区·不含中国大陆（免备案，国内访问走海外节点）
-          # 新域名未备案时，把 global 改成 overseas 再 push 即可
-          npx edgeone pages deploy ./deploy -n career-compass -a global -t "$EDGEONE_API_TOKEN" -e production
+          npx edgeone pages deploy ./deploy -n career-compass-2 -a global -t "$EDGEONE_API_TOKEN" -e production
