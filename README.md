@@ -250,6 +250,23 @@ python3 tools/shots.py    # 重新生成 README 截图
 node tools/gen-codes.js 50 YC   # 生成兑换码（输出到 private/，不入库）
 ```
 
+#### 自动部署（GitHub Actions）
+
+push 到 main 分支即自动构建并部署到 EdgeOne Pages（`.github/workflows/deploy.yml`）。
+需在 GitHub 仓库配置两个 Secret（Settings → Secrets and variables → Actions）：
+
+| Secret | 内容 |
+|---|---|
+| `EDGEONE_API_TOKEN` | EdgeOne 控制台的 API Token |
+| `CODE_POOL_JS` | 本地 `private/codes_real.js` 的完整内容（码**哈希**池，不含明文） |
+
+工作流在 CI 里把 Secret 写回 `private/codes_real.js`，再跑与本地完全相同的构建链
+（`sync-verify-crypto.py` → `build.py` → `deploy.sh` → EdgeOne CLI 上传）。
+
+- **未配置 `CODE_POOL_JS` 时 CI 会跳过部署**——绝不把「开放模式」（免输码）产物发到生产
+- 部署目标为 EdgeOne 项目 `careerCompass`（首次运行自动创建）；换绑新域名时需同步更新 `config.js` 里的两个端点，并在新项目控制台单独配置环境变量与 KV 绑定
+- 兑换码明文始终不离开本地；Secret 里只有哈希，而哈希本就公开在前端产物中，无额外泄露面
+
 #### 关于兑换码与"开放模式"
 
 仓库里的 `data/codes.js` 是**空池模板**（真实码池不入库，见 `.gitignore` 中的 `private/`），

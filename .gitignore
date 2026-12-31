@@ -29,6 +29,9 @@ docs/闲鱼上架与文案.md
 *.pem
 secrets.json
 
+# ---- 单人离线版（含单个买家码的哈希，不入库）----
+offline/
+
 # ---- 构建产物与缓存（由 build.py / deploy.sh 生成，不入库）----
 dist/
 deploy/
@@ -43,3 +46,6 @@ __pycache__/
 .vscode/
 .idea/
 *.swp
+
+# ---- WorkBuddy 工作区数据（本地助手，不入库）----
+.workbuddy/

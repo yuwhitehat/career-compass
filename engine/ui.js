@@ -336,7 +336,16 @@ function showCodeGate(prefill, onOk) {
     "</div>";
   o.style.display = "flex";
   var inp = $("codeinput"), msg = $("codemsg");
+  var checking = false;   // 防连点：服务端校验期间锁定按钮
+  function showErr(text) {
+    msg.className = "codemsg err";
+    msg.textContent = text;
+    checking = false;
+    btnGo.disabled = false; btnGo.textContent = "开始测试";
+  }
+  var btnGo = $("codego");
   function submit() {
+    if (checking) return;
     var r = CD.verify(inp.value);
     if (!r.ok) {
       msg.className = "codemsg err";
@@ -350,12 +359,32 @@ function showCodeGate(prefill, onOk) {
     // 记住授权：中途关掉页面再回来，不必重新输码
     if (r.hash) CD.markOkLocal(r.hash);
     else if (r.code) CD.markOkLocal(r.code);
+    // 开放模式 / 未配置服务端 → 直接放行（与原行为一致）
+    if (r.open || !r.hash || !CD.checkServer) { proceed(); return; }
+    // 服务端核验（B1）：检查码是否已在其他设备核销。超时/异常 → 降级放行
+    checking = true;
+    btnGo.disabled = true; btnGo.textContent = "校验中…";
+    msg.className = "codemsg"; msg.textContent = "";
+    CD.checkServer(r.code, function (res) {
+      if (res && res.available && res.data && res.data.ok === false) {
+        if (res.data.reason === "devices_exceeded") {
+          showErr("该兑换码已在多台设备使用，已达设备数上限。如是本人更换了新设备，请联系客服重置。");
+        } else {
+          showErr("该兑换码已在其他设备完成测试并核销。如是本人换设备 / 清了浏览器记录，请联系客服恢复。");
+        }
+        return;
+      }
+      proceed();   // 服务端不可用 / 超时 / 各种 ok 状态 → 放行
+    });
+  }
+  function proceed() {
+    checking = false;
     o.style.display = "none";
     o.innerHTML = "";
     onOk();
   }
-  $("codego").onclick = submit;
-  inp.onkeydown = function (e) { if (e.key === "Enter") submit(); };
+  btnGo.onclick = submit;
+  inp.onkeydown = function (e) { if (e.key === "Enter" && !checking) submit(); };
   setTimeout(function () { try { inp.focus(); } catch (e) {} }, 120);
 }
 
@@ -533,7 +562,11 @@ g.App = {
       done = compute();
       try { localStorage.removeItem(KEY); } catch (e) {}
       stopTimer();
-      if (activeCode) { CD.markUsedByResult({ code: activeCode, hash: activeHash }); }
+      if (activeCode) {
+        CD.markUsedByResult({ code: activeCode, hash: activeHash });
+        // 服务端核销（B1）：结果生成即置为已用，fire-and-forget，失败不影响用户
+        if (CD.redeemServer) { try { CD.redeemServer(activeCode); } catch (e) {} }
+      }
       renderResult(done);
       if (g.__CONFIG && g.__CONFIG.onComplete) { try { g.__CONFIG.onComplete(done); } catch (e) {} }
     }

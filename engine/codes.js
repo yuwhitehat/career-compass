@@ -78,6 +78,74 @@ function fromUrl() {
   return "";
 }
 
+/* ---- 服务端核销（PRD §6.3 B1 方案） ----
+   服务端只存「使用状态表」（KV：u_<hash> → status/uses/boundFp），
+   码池名单校验仍在本地。服务端不可用 / 超时 → 降级为纯本地行为。 */
+function endpoint() {
+  return (g.__CONFIG && g.__CONFIG.verifyEndpoint) || null;
+}
+
+/* 设备指纹：用于「已核销码在原设备重测」的放行判断。
+   生成一次后存本地（避免 UA / 屏幕变化导致指纹漂移）；
+   localStorage 被清则按当前环境特征重新推导（基本稳定）。 */
+var FP_KEY = "ac_device_fp_v1";
+function deviceFp() {
+  var fp = "";
+  try { fp = localStorage.getItem(FP_KEY) || ""; } catch (e) {}
+  if (fp) return fp;
+  try {
+    var seed = [
+      navigator.userAgent, navigator.language,
+      screen.width + "x" + screen.height, screen.colorDepth,
+      new Date().getTimezoneOffset()
+    ].join("|");
+    fp = (g.HCrypto ? g.HCrypto.hashCode(seed) : String(Math.random())).slice(0, 16);
+  } catch (e2) {
+    fp = "fp" + String(Math.random()).slice(2, 10);
+  }
+  try { localStorage.setItem(FP_KEY, fp); } catch (e3) {}
+  return fp;
+}
+
+/* 远程调用：timeout 毫秒后放弃（fetch 无原生超时，用 AbortController） */
+function post(action, code, extra, cb) {
+  var url = endpoint();
+  if (!url || !g.fetch) { cb({ available: false }); return; }
+  var body = JSON.stringify(Object.assign({ action: action, code: code, fp: deviceFp() }, extra || {}));
+  var done = false;
+  var finish = function (r) { if (!done) { done = true; cb(r); } };
+  var ctrl = null;
+  try { if (typeof AbortController !== "undefined") ctrl = new AbortController(); } catch (e0) {}
+  var timer = setTimeout(function () {
+    finish({ available: false, timeout: true });
+    try { if (ctrl) ctrl.abort(); } catch (e1) {}
+  }, 5000);
+  g.fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: body,
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function (r) { return r.json(); })
+    .then(function (j) {
+      clearTimeout(timer);
+      finish({ available: true, data: j });
+    })
+    .catch(function () {
+      clearTimeout(timer);
+      finish({ available: false });
+    });
+}
+
+/* 闸门校验：本地名单通过后调用。cb 收到
+   { available:true, data:{ ok, state, reason } } 或 { available:false }（降级） */
+function checkServer(code, cb) { post("check", code, null, cb); }
+
+/* 完成测试后的核销：fire-and-forget，失败不影响用户（本地已记 used） */
+function redeemServer(code, email) {
+  post("redeem", code, { email: email || "" }, function () {});
+}
+
+
 /* 校验结果：{ ok, reason, code } */
 function verify(raw) {
   var code = norm(raw);
@@ -124,6 +192,8 @@ g.Codes = {
   norm: norm, fromUrl: fromUrl, verify: verify, isOpen: isOpen,
   markUsedLocal: markUsedLocal, usedLocal: usedLocal, generate: generate,
   markOkLocal: markOkLocal, isOkLocal: isOkLocal, okLocal: okLocal,
+  /* 服务端核销（B1） */
+  deviceFp: deviceFp, checkServer: checkServer, redeemServer: redeemServer,
   /* 是否有任何本机已授权的码（供自动放行判断） */
   anyOk: function () { return okLocal().length > 0; },
   /* 哈希模式下把"已用"记录为哈希，避免本地明文残留 */

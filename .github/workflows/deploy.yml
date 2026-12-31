@@ -1,0 +1,63 @@
+# ==================================================================
+# 自动部署：push 到 main → 构建 → 部署到 EdgeOne Pages
+# ------------------------------------------------------------------
+# 需要在 GitHub 仓库配置两个 Secret（Settings → Secrets and variables → Actions）：
+#
+# 1. EDGEONE_API_TOKEN   EdgeOne 控制台的 API Token
+#                        （控制台右上角头像 → API Token，或见官方文档「API Token」页）
+# 2. CODE_POOL_JS        本地 private/codes_real.js 的完整文件内容。
+#                        这是兑换码哈希池（不是明文码），用于让 CI 构建出
+#                        「需要兑换码」的正式版。不配置则跳过部署——
+#                        绝不把「开放模式」（免输码）产物部署到生产。
+#
+# 注意 -n 参数：必须与 EdgeOne 上已有项目同名，才会部署进原项目、
+#               保留 career.youngyeah.online 的域名绑定。
+#               名字不同会创建新项目，域名需要重新绑定。
+# ==================================================================
+name: Build and Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}   # 允许在 Actions 页面手动触发
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.11.0'
+
+      - name: 注入真实兑换码池（来自 Secret，不入库）
+        env:
+          CODE_POOL_JS: ${{ secrets.CODE_POOL_JS }}
+        run: |
+          mkdir -p private
+          if [ -n "$CODE_POOL_JS" ]; then
+            printf '%s' "$CODE_POOL_JS" > private/codes_real.js
+            echo "✓ 已注入真实码池（受控模式：需兑换码）"
+          else
+            echo "⚠ 未配置 CODE_POOL_JS Secret —— 本次将跳过部署（避免把开放模式产物发到生产）"
+          fi
+
+      - name: 同步哈希实现 + 构建前端 + 打包部署目录
+        run: |
+          python3 tools/sync-verify-crypto.py
+          ./deploy.sh
+
+      - name: 部署到 EdgeOne Pages（仅当码池已注入）
+        env:
+          EDGEONE_API_TOKEN: ${{ secrets.EDGEONE_API_TOKEN }}
+        run: |
+          if [ ! -f private/codes_real.js ]; then
+            echo "跳过部署：未注入码池，避免把「开放模式」（免输码）产物发到生产"
+            exit 0
+          fi
+          # 部署到 EdgeOne 项目 careerCompass（首次运行自动创建新项目）
+          # 注意：env 变量（RESEND_API_KEY 等）与 KV 绑定需在该项目控制台单独配置
+          npx edgeone pages deploy ./deploy -n careerCompass -t "$EDGEONE_API_TOKEN" -e production

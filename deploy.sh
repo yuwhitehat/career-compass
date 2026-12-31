@@ -14,6 +14,9 @@ cd "$(dirname "$0")"
 echo "▸ 重新构建前端产物..."
 python3 build.py   # 会自动优先使用 private/codes_real.js（真实码池，不入库）
 
+echo "▸ 同步哈希实现到 verify-code.js（保证与 engine/crypto.js 一致）..."
+python3 tools/sync-verify-crypto.py
+
 echo "▸ 清理旧的 deploy 目录..."
 rm -rf deploy
 mkdir -p deploy/edge-functions/api
@@ -23,6 +26,7 @@ cp dist/index.html deploy/index.html
 
 echo "▸ 复制 Edge Functions..."
 cp edge-functions/api/send-report.js deploy/edge-functions/api/
+cp edge-functions/api/verify-code.js deploy/edge-functions/api/
 
 echo "▸ 写入 edgeone.json..."
 cat > deploy/edgeone.json << 'JSON'
