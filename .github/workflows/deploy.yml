@@ -59,5 +59,7 @@ jobs:
             exit 0
           fi
           # 部署到 EdgeOne 项目 careerCompass（首次运行自动创建新项目）
-          # 注意：env 变量（RESEND_API_KEY 等）与 KV 绑定需在该项目控制台单独配置
-          npx edgeone pages deploy ./deploy -n careerCompass -t "$EDGEONE_API_TOKEN" -e production
+          # -a 加速区域：global = 全球可用区·含中国大陆（绑自定义域名需 ICP 备案）
+          #              overseas = 全球可用区·不含中国大陆（免备案，国内访问走海外节点）
+          # 新域名未备案时，把 global 改成 overseas 再 push 即可
+          npx edgeone pages deploy ./deploy -n careerCompass -a global -t "$EDGEONE_API_TOKEN" -e production
