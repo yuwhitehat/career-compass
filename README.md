@@ -8,7 +8,7 @@
   <img src="docs/shots/05-result-top.png" width="270" alt="结果页">
 </p>
 
-**在线预览** · https://career.youngyeah.online
+**在线预览** · https://career.youngyeah.tech
 （线上为正式版，**需要兑换码**才能开始作答）
 
 > 📄 **产品文档**：[PRD](docs/product/01-产品需求文档-PRD.md) ·

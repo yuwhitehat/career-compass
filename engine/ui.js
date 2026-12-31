@@ -159,7 +159,7 @@ function renderResult(r) {
   var d = new Date();
   var stamp = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
   var tail = activeCode ? ("兑换码 " + activeCode + " · ") : "";
-  h += '<div class="wm">' + tail + "生成于 " + stamp + " · youngyeah.online</div>";
+  h += '<div class="wm">' + tail + "生成于 " + stamp + " · youngyeah.tech</div>";
   h += "</div>";
 
   // 截图提示放在头部：底部提示用户基本看不到（实测绝大多数人不会滚到底）

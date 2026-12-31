@@ -22,14 +22,14 @@ window.__CONFIG = {
    *    已配置为 EdgeOne Edge Function 的地址。
    *    留 null 则前端显示"未配置"，用户仍可截图/打印保存结果。
    * ---------------------------------------------------------- */
-  emailEndpoint: "https://career.youngyeah.online/api/send-report",
+  emailEndpoint: "https://career.youngyeah.tech/api/send-report",
 
   /* ----------------------------------------------------------
    * 2.5) 兑换码服务端核销端点（PRD §6.3 B1 方案）
    *    依赖：Makers 控制台开通 KV 存储并绑定命名空间，变量名 CODES_KV。
    *    留 null 则闸门只做本地名单校验（原有行为）。
    * ---------------------------------------------------------- */
-  verifyEndpoint: "https://career.youngyeah.online/api/verify-code",
+  verifyEndpoint: "https://career.youngyeah.tech/api/verify-code",
 
   /* ----------------------------------------------------------
    * 3) 品牌信息（会出现在邮件与 PDF 里）
@@ -38,7 +38,7 @@ window.__CONFIG = {
     name: "职业天赋罗盘",
     // 客服联系方式：用户遇到问题时会看到
     contact: "",          // 例如 "小红书 @你的账号"
-    site: "career.youngyeah.online"
+    site: "career.youngyeah.tech"
   },
 
   /* ----------------------------------------------------------

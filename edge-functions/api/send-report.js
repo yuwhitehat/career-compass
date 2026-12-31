@@ -7,7 +7,7 @@
  *
  * 环境变量（EdgeOne 控制台 → 项目设置 → 环境变量）：
  *   RESEND_API_KEY   Resend 的 API Key（re_ 开头）
- *   MAIL_FROM        发信地址，必须是已在 Resend 验证过的域名下，如 report@youngyeah.online
+ *   MAIL_FROM        发信地址，必须是已在 Resend 验证过的域名下，如 report@youngyeah.tech
  *   MAIL_FROM_NAME   发信人显示名，如 职业天赋罗盘
  *   CONTACT          客服联系方式（会印在邮件和 PDF 里）
  *

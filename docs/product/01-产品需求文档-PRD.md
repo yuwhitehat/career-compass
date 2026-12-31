@@ -4,7 +4,7 @@
 |---|---|
 | 产品名 | 职业天赋罗盘 |
 | 形态 | 小红书虚拟商品 → 网页版测评 H5（移动端优先） |
-| 当前状态 | **已上线运营**：https://career.youngyeah.online |
+| 当前状态 | **已上线运营**：https://career.youngyeah.tech（2026-12 从 career.youngyeah.online 迁移） |
 | 文档版本 | v1.0 |
 | 作者 | 独立完成（需求 / 设计 / 开发 / 部署） |
 

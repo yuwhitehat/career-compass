@@ -23,7 +23,7 @@ def build_harness():
 
     cfg = """<script>
     window.__CONFIG = { codes: {hash:true,list:[]}, emailEndpoint: null,
-      brand:{name:"职业天赋罗盘",contact:"",site:"career.youngyeah.online"} };
+      brand:{name:"职业天赋罗盘",contact:"",site:"career.youngyeah.tech"} };
     </script>"""
     js = "\n".join("<script>\n%s\n</script>" % rd(s) for s in scripts)
 
