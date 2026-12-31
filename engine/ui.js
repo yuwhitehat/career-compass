@@ -307,6 +307,7 @@ function renderResult(r) {
   h += 'O*NET® is a trademark of USDOL/ETA. 编码已本土化改编。<br>';
   h += '大五构念参照 IPIP（ipip.ori.org，公有领域）。未使用 MBTI® / Myers-Briggs® / 16Personalities 之内容或商标。<br>';
   h += '薪资与趋势为一线城市估算区间，仅供方向参考；本结果不构成心理诊断、医疗或投资建议。<br>';
+  h += '<a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener" style="color:var(--sub)">豫ICP备2026068556号-1</a><br>';
   h += '版本 v' + META.version + '</div>';
 
 

@@ -257,6 +257,7 @@ function buildEmailHTML({ label, riasec, top, talents, hidden, traits, values, d
     </div>
     ${contact ? `遇到问题请联系：${esc(contact)}<br>` : ""}
     本次报告生成于 ${new Date().toISOString().slice(0, 10)}${code ? ` · 兑换码 ${esc(code)}` : ""}<br>
+    <a href="https://beian.miit.gov.cn/" style="color:#9C92AE">豫ICP备2026068556号-1</a><br>
     职业兴趣编码参照 O*NET®（USDOL/ETA，CC BY 4.0），已做本土化改编。<br>
     本结果为职业探索参考，不构成心理诊断、医疗或投资建议。
   </div>
@@ -312,6 +313,7 @@ function buildEmailText({ label, riasec, top, talents, hidden, traits, values, d
   top.forEach((t, i) => L.push(`${i + 1}. ${t.n || t.name} — ${t.fit}%`));
   L.push("");
   if (code) L.push(`兑换码：${code}`);
+  L.push("豫ICP备2026068556号-1（beian.miit.gov.cn）");
   L.push("职业兴趣编码参照 O*NET（USDOL/ETA，CC BY 4.0）。本结果为职业探索参考，不构成心理诊断。");
   return L.join("\n");
 }
